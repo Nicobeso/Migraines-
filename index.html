@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a3f8c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mes migraines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clinique, lisible même pendant une crise
+   IDEA: un carnet de douleur de poche, comme celui que tend le neurologue
+   PICTURE: le grand bouton « Crise en cours » puis le calendrier coloré par intensité
+   COLOUR and TYPE: indigo profond + corail pour la douleur ; Atkinson Hyperlegible
+   LAYOUT: colonne unique de 640px, navigation fixe en bas, fiche plein écran */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#14131b);--card:light-dark(#fff,#1f1d29);--ink:light-dark(#1e1c2a,#edecf4);--mu:light-dark(#67637c,#a19db5);--line:light-dark(#e3e1eb,#302d3e);--pri:light-dark(#4a3f8c,#b2a6f6);--on:light-dark(#fff,#17151f);--soft:light-dark(#ece9f8,#2a2640);--acc:light-dark(#d9482f,#ff7a5f);--warn:light-dark(#fff3dc,#3a2f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:22px}h3{font-size:17px;margin:22px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.mu{color:var(--mu)}.lbl{font-size:14px;color:var(--mu);margin:16px 0 8px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-weight:700}
+.pri{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.danger{color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.row>.btn{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.ints{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.iv{height:44px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) var(--k),var(--card));font-weight:700;padding:0}
+.iv.hot{color:#fff}.iv[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:18px 0 4px}
+.top svg{width:34px;height:34px;flex:none}
+.top h1{font-size:24px}
+</style>
+<header class="wrap top">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#4a3f8c"/><path d="M7 22h6l3-8 5 15 4-11 2 4h6" fill="none" stroke="#ff7a5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>Mes migraines</h1>
+</header>
+
+<main class="wrap">
+
+<style>
+.hero{background:var(--pri);color:var(--on);border-radius:22px;padding:22px;margin:14px 0;border:0;width:100%;text-align:left;display:block}
+.hero .big{font-size:40px;font-weight:700;line-height:1.05;margin:2px 0 6px}
+.hero p{margin:0}
+.pulse{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);margin-right:8px;animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{opacity:.35}}
+.live{background:var(--card);border:2px solid var(--acc);border-radius:22px;padding:20px;margin:14px 0}
+.live .big{font-size:40px;font-weight:700;line-height:1.05;margin:4px 0}
+.taken{list-style:none;padding:0;margin:10px 0 0}.taken li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.warn{background:var(--warn);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:15px}
+.warn.hi{border:2px solid var(--acc)}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mh h2{text-transform:capitalize;font-size:20px}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.kp div{background:var(--soft);border-radius:12px;padding:10px 8px}
+.kp b{display:block;font-size:clamp(20px,6vw,28px);line-height:1.1}.kp span{font-size:13px;color:var(--mu)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{font-size:13px;color:var(--mu);text-align:center}
+.d{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) var(--k),var(--card));position:relative;padding:0;font-size:15px}
+.d.hot{color:#fff;border-color:transparent}.d.td{outline:2px solid var(--pri);outline-offset:1px}
+.d i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--pri)}
+.d.hot i{background:#fff}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:12px 0 0}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.ghost{width:100%;min-height:48px;border:1px dashed var(--line);background:none;border-radius:14px;color:var(--mu)}
+</style>
+<section id="v-home" class="view">
+  <div id="alert"></div>
+  <div id="hero"></div>
+  <div class="card">
+    <div class="mh"><button class="nav" id="pm" aria-label="Mois précédent">‹</button><h2 id="mt"></h2><button class="nav" id="nm" aria-label="Mois suivant">›</button></div>
+    <div class="kp" id="kp"></div>
+    <div class="cal" id="cal"></div>
+    <div class="lg"><span><i class="sw" style="background:color-mix(in srgb,var(--acc) 30%,var(--card))"></i>légère</span><span><i class="sw" style="background:var(--acc)"></i>forte</span><span><i class="sw" style="background:var(--pri);border-radius:50%;width:8px;height:8px"></i>médicament</span></div>
+  </div>
+  <button class="ghost" id="past">+ Saisir une crise passée</button>
+</section>
+
+<style>
+.search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;margin:14px 0 4px}
+.mo{font-size:14px;color:var(--mu);margin:20px 0 8px;text-transform:capitalize}
+.it{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.badge{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:18px;background:color-mix(in srgb,var(--acc) var(--k),var(--card));border:1px solid var(--line)}
+.badge.hot{color:#fff;border-color:transparent}
+.tx{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tags i{font-style:normal;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 8px}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+</style>
+<section id="v-log" class="view" hidden>
+  <input class="search" id="q" type="search" placeholder="Rechercher (médicament, déclencheur, note…)" aria-label="Rechercher">
+  <div id="list"></div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px;padding:4px 0}
+.br>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br b{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:7px}
+.bar.a i{background:var(--acc)}
+.gt{width:100%;border-collapse:collapse;font-size:15px}.gt th{text-align:right;font-size:13px;color:var(--mu);font-weight:400;padding:6px 4px}.gt th:first-child,.gt td:first-child{text-align:left}.gt td{text-align:right;padding:8px 4px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}.gt td:first-child{white-space:normal}.gt tr.mk td{background:var(--warn);font-weight:700}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mu)}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big2 div{background:var(--soft);border-radius:12px;padding:12px}.big2 b{display:block;font-size:26px}.big2 span{font-size:13px;color:var(--mu)}
+</style>
+<section id="v-stats" class="view" hidden>
+  <div class="seg" id="per"></div>
+  <div id="st"></div>
+</section>
+
+<style>
+.fld{display:block;margin:12px 0}.fld>span{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
+.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+textarea.inp{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+</style>
+<section id="v-set" class="view" hidden>
+  <div class="card">
+    <h2>Mes listes</h2>
+    <label class="fld"><span>Médicaments habituels (un par ligne)</span><textarea class="inp" id="s-meds"></textarea></label>
+    <label class="fld"><span>Déclencheurs à suivre (un par ligne)</span><textarea class="inp" id="s-trig"></textarea></label>
+    <button class="btn pri" id="s-save">Enregistrer les listes</button>
+  </div>
+  <div class="card">
+    <h2>Lieu et météo</h2>
+    <label class="chk"><input type="checkbox" id="s-gps"> Enregistrer ma position GPS au début d'une crise</label>
+    <p class="mu">La position sert à noter le lieu et la météo (pression, température via Open-Meteo). Si le GPS n'est pas disponible, ces coordonnées de secours sont utilisées.</p>
+    <div class="two"><label class="fld"><span>Latitude</span><input class="inp" id="s-lat" inputmode="decimal" placeholder="ex. 46.99"></label><label class="fld"><span>Longitude</span><input class="inp" id="s-lon" inputmode="decimal" placeholder="ex. 6.93"></label></div>
+    <button class="btn" id="s-wx">Enregistrer</button>
+  </div>
+  <div class="card">
+    <h2>Montre Garmin</h2>
+    <p class="mu">Sur garmin.com, demande l'export de tes données (compte Garmin › gestion des données). Tu reçois un zip par e-mail : importe-le ici tel quel, ou seulement les fichiers JSON du dossier DI-Connect-Wellness.</p>
+    <p id="g-st" style="font-size:15px"></p>
+    <div class="row"><label class="btn pri" style="display:grid;place-items:center;cursor:pointer">Importer Garmin<input type="file" id="g-imp" accept=".zip,.json,application/zip,application/json" multiple hidden></label><button class="btn danger" id="g-del">Effacer Garmin</button></div>
+  </div>
+  <div class="card">
+    <h2>Mes données</h2>
+    <p class="mu">Tout reste sur ce téléphone. Exporte régulièrement pour garder une copie.</p>
+    <div class="row"><button class="btn" id="x-json">Exporter JSON</button><button class="btn" id="x-csv">Exporter CSV</button></div>
+    <div class="row"><button class="btn" id="c-json">Copier JSON</button><label class="btn" style="display:grid;place-items:center;cursor:pointer">Importer JSON<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    <div class="row"><button class="btn danger" id="wipe">Tout effacer</button></div>
+  </div>
+  <p class="mu" style="text-align:center;font-size:14px" id="ver"></p>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:10}
+.tabs button{background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mu);border-radius:12px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs [aria-current=page]{color:var(--pri);background:var(--soft);font-weight:700}
+</style>
+<nav class="tabs" aria-label="Navigation">
+  <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Accueil</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Journal</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button>
+  <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-bottom:40px}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);z-index:1}
+.med{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.med .w{grid-column:1/3}
+.x{width:44px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
+.wx{background:var(--soft);border-radius:12px;padding:12px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:grid;place-items:center;z-index:30;padding:16px}
+.modal>div{background:var(--card);border-radius:18px;padding:20px;max-width:440px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+</style>
+<div class="sheet" id="sheet" hidden><form class="wrap" id="f" novalidate></form></div>
+<div class="modal" id="modal" hidden><div><div id="mb"></div><div class="row"><button class="btn" id="mno">Annuler</button><button class="btn pri" id="mok">OK</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="ml"></datalist>
+
+<script>
+{
+const VER='1.3.0',KEY='migraines.v1',SKEY='migraines.reglages.v1',GKEY='migraines.garmin.v1';
+const LOC=['Côté gauche','Côté droit','Les deux côtés','Front','Tempes',"Derrière l'œil",'Sommet du crâne','Nuque'];
+const TYPE=['Pulsatile','En étau','Lancinante','Sourde','Brûlure'];
+const SYM=['Nausées','Vomissements','Gêne à la lumière','Gêne au bruit','Gêne aux odeurs','Vertiges','Fatigue','Difficulté à se concentrer'];
+const IMP=['Continué normalement','Ralenti','Arrêté, alité'];
+const EFF=['Aucun effet','Partiel','Complet'];
+const DT=['Manque de sommeil','Trop de sommeil','Stress','Relâchement après stress','Écrans','Repas sauté','Pas assez bu','Alcool','Caféine','Chocolat','Fromage affiné','Sport intense','Changement de météo','Odeur forte','Lumière vive'];
+const DM=['Ibuprofène 400 mg','Paracétamol 1 g','Triptan'];
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+let D=ld(KEY,[]);if(!Array.isArray(D))D=[];
+const S=Object.assign({meds:DM,trig:DT,lat:'',lon:'',gps:true},ld(SKEY,{}));
+let G=ld(GKEY,{});if(!G||typeof G!=='object'||Array.isArray(G))G={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const K=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const L=d=>`${K(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const now=()=>L(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fD=s=>new Date(s).toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
+const fT=s=>s?s.slice(11,16):'';
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`};
+const kk=i=>i==null||i===''?0:Math.round(+i*8+12);
+const hot=i=>+i>=6?' hot':'';
+const end=e=>e.end?new Date(e.end):new Date();
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){toast("Impossible d'enregistrer sur cet appareil")}}
+function days(e){const o=[],a=new Date(e.start),b=end(e);if(isNaN(a))return o;a.setHours(0,0,0,0);for(let i=0;i<14&&a<=b;i++){o.push(K(a));a.setDate(a.getDate()+1)}return o}
+function mdays(e){return(e.meds||[]).filter(m=>m.name).map(m=>(m.time||e.start).slice(0,10))}
+function dmap(){const m={};for(const e of D){for(const k of days(e)){const o=m[k]||(m[k]={i:0,med:false,ids:[]});o.i=Math.max(o.i,+e.int||0);o.ids.push(e.id)}for(const k of mdays(e))(m[k]||(m[k]={i:0,med:false,ids:[]})).med=true}return m}
+function ints(v,attr){let h='';for(let i=0;i<=10;i++)h+=`<button type="button" class="iv${hot(i)}" ${attr} data-v="${i}" style="--k:${kk(i)}%" aria-pressed="${v!=null&&v!==''&&+v===i}" aria-label="Intensité ${i}">${i}</button>`;return h}
+function ask(html,ok,noLabel){return new Promise(res=>{$('#mb').innerHTML=html;$('#mok').textContent=ok||'OK';$('#mno').hidden=noLabel===false;$('#mno').textContent=noLabel||'Annuler';$('#modal').hidden=false;const done=v=>{$('#modal').hidden=true;res(v)};$('#mok').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse-papiers')}catch(e){ask(`<h2>À copier</h2><textarea class="inp" style="min-height:220px;margin-top:12px" readonly>${esc(t)}</textarea>`,'Fermer',false);setTimeout(()=>{const ta=$('#mb textarea');ta&&ta.select()},50)}}
+function dl(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Export lancé')}catch(e){toast('Export impossible ici : utilise « Copier »')}}
+function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('no'));navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4),acc:Math.round(p.coords.accuracy)}),rej,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})})}
+async function placeName(p){try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=fr`)).json();return j.locality||j.city||''}catch(e){return ''}}
+const coords=e=>e.pos||(S.lat&&S.lon?{lat:S.lat,lon:S.lon}:null);
+async function enrich(e,gps){
+  if(gps&&S.gps){try{const p=await getPos();p.name=await placeName(p);e.pos=p}catch(x){toast('Position GPS indisponible')}}
+  if(!e.wx&&coords(e)){try{e.wx=await getWx(e.start,coords(e))}catch(x){}}
+  save();if(tab==='home')home();
+}
+async function getWx(start,c){
+  c=c||coords({});if(!c)throw new Error('no');
+  const S={lat:c.lat,lon:c.lon};
+  const pd=new Date(start);pd.setDate(pd.getDate()-1);
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(S.lat)}&longitude=${encodeURIComponent(S.lon)}&hourly=surface_pressure,temperature_2m&timezone=auto&start_date=${K(pd)}&end_date=${start.slice(0,10)}`;
+  const j=await (await fetch(u)).json(),i=j.hourly.time.indexOf(start.slice(0,13)+':00');
+  if(i<0)throw new Error('no');const p=j.hourly.surface_pressure;
+  return{p:Math.round(p[i]),dp:i>=24?Math.round((p[i]-p[i-24])*10)/10:null,t:Math.round(j.hourly.temperature_2m[i])};
+}
+
+/* Garmin */
+const GM=[['sleepH','Durée de sommeil','h','n',1],['deepH','Sommeil profond','h','n',1],['remH','Sommeil paradoxal','h','n',1],['sleepScore','Score de sommeil','','n',0],['hrv','VFC nocturne','ms','n',0],['rhr','FC au repos','bpm','n',0],['bbHigh','Body Battery max','','n',0],['bbCharged','Recharge Body Battery','','n',0],['stress','Stress moyen','','v',0],['stressHigh','Stress élevé','min','v',0],['steps','Pas','','v',0],['intens','Minutes intensives','min','v',0]];
+const prev=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return K(d)};
+const nx=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+1);return K(d)};
+function gTake(o){
+  let d=o.calendarDate;if(d&&typeof d==='object')d=d.date;if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}/.test(d))return;d=d.slice(0,10);
+  const r=G[d]||(G[d]={}),num=v=>typeof v==='number'&&isFinite(v)?v:null,set=(k,v)=>{if(v!=null&&isFinite(v))r[k]=Math.round(v*10)/10};
+  const de=num(o.deepSleepSeconds),li=num(o.lightSleepSeconds),re=num(o.remSleepSeconds);
+  if(de!=null||li!=null){set('sleepH',((de||0)+(li||0)+(re||0))/3600);if(de!=null)set('deepH',de/3600);if(re!=null)set('remH',re/3600)}
+  const sc=o.sleepScores||{};set('sleepScore',num(sc.overallScore)??num(sc.overall&&sc.overall.value)??num(o.overallSleepScore&&o.overallSleepScore.value)??num(o.sleepScore));
+  set('rhr',num(o.restingHeartRate)??num(o.currentDayRestingHeartRate));
+  set('steps',num(o.totalSteps));
+  const mo=num(o.moderateIntensityMinutes),vi=num(o.vigorousIntensityMinutes);if(mo!=null||vi!=null)set('intens',(mo||0)+2*(vi||0));
+  const ag=o.allDayStress&&o.allDayStress.aggregatorList,t=Array.isArray(ag)&&ag.find(a=>a.type==='TOTAL');
+  if(t){set('stress',num(t.averageStressLevel));const hd=num(t.highDuration);if(hd!=null)set('stressHigh',hd/60)}else set('stress',num(o.averageStressLevel));
+  const bb=o.bodyBattery;if(bb){const L=bb.bodyBatteryStatList;if(Array.isArray(L)){const g=x=>num((L.find(s=>s.bodyBatteryStatType===x)||{}).statsValue);set('bbHigh',g('HIGHEST'))}set('bbCharged',num(bb.chargedValue))}
+  const hs=o.hrvSummary||o;set('hrv',num(hs.lastNightAvg)??num(o.avgOvernightHrv));
+}
+function gWalk(x,dep){if(dep>6||!x||typeof x!=='object')return;if(Array.isArray(x)){for(const y of x)gWalk(y,dep+1);return}if(x.calendarDate)gTake(x);for(const k in x){const v=x[k];if(v&&typeof v==='object')gWalk(v,dep+1)}}
+function loadZipLib(){return window.JSZip?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
+async function gImport(files){
+  const before=Object.keys(G).length;let nf=0;
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){await loadZipLib();const z=await JSZip.loadAsync(f);
+      const list=Object.values(z.files).filter(x=>!x.dir&&/\.json$/i.test(x.name)&&/wellness|aggregator|metrics|uds|sleep|hrv|stress/i.test(x.name));
+      let i=0;for(const x of list){i++;$('#g-st').textContent=`Lecture ${i}/${list.length}…`;try{gWalk(JSON.parse(await x.async('string')),0);nf++}catch(e){}}}
+    else{try{gWalk(JSON.parse(await f.text()),0);nf++}catch(e){}}
+  }
+  for(const k in G)if(!Object.keys(G[k]).length)delete G[k];
+  save();return{nf,days:Object.keys(G).length,added:Object.keys(G).length-before};
+}
+function gStatus(){const k=Object.keys(G).sort();return k.length?`${k.length} jours de données, du ${new Date(k[0]+'T12:00').toLocaleDateString('fr-CH')} au ${new Date(k[k.length-1]+'T12:00').toLocaleDateString('fr-CH')}.`:'Aucune donnée importée.'}
+const gRef=(m,k)=>m[3]==='n'?k:prev(k);
+const fmtG=(v,m)=>v==null?'–':(m[0]==='steps'?Math.round(v).toLocaleString('fr-CH'):v.toFixed(m[4]))+(m[2]?' '+m[2]:'');
+function gDay(k){const a=G[k]||{},b=G[prev(k)]||{},n=GM.filter(m=>m[3]==='n'&&a[m[0]]!=null).map(m=>`${m[1]} ${fmtG(a[m[0]],m)}`),v=GM.filter(m=>m[3]==='v'&&b[m[0]]!=null).map(m=>`${m[1]} ${fmtG(b[m[0]],m)}`);
+  return n.length||v.length?`<div class="wx">${n.length?`<b>Nuit d'avant :</b> ${esc(n.join(', '))}`:''}${n.length&&v.length?'<br>':''}${v.length?`<b>Veille :</b> ${esc(v.join(', '))}`:''}</div>`:''}
+function gAnalysis(E){
+  if(!Object.keys(G).length)return `<div class="card"><h2>Montre Garmin</h2><p class="mu">Importe l'export de ta montre dans Réglages pour comparer le sommeil, le stress, la VFC et la Body Battery avant tes crises.</p></div>`;
+  const cd=[...new Set(E.map(e=>e.start.slice(0,10)))],bad=new Set();for(const e of D)for(const k of days(e))bad.add(k);
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,rows=[],notes=[];let maxN=0;
+  for(const m of GM){const c=cd.map(k=>(G[gRef(m,k)]||{})[m[0]]).filter(v=>v!=null);if(!c.length)continue;
+    const o=Object.keys(G).filter(k=>{const t=m[3]==='n'?k:nx(k);return !bad.has(t)&&!bad.has(prev(t))}).map(k=>G[k][m[0]]).filter(v=>v!=null);if(o.length<5)continue;
+    const mc=mean(c),mo=mean(o),sd=Math.sqrt(mean(o.map(v=>(v-mo)**2)))||1,z=(mc-mo)/sd,mk=c.length>=3&&Math.abs(z)>=.5;maxN=Math.max(maxN,c.length);
+    rows.push(`<tr${mk?' class="mk"':''}><td>${m[1]}<br><span class="mu" style="font-size:13px">${m[3]==='n'?"nuit d'avant":'veille'} · ${c.length} crise${c.length>1?'s':''}</span></td><td data-l="Avant crise">${fmtG(mc,m)}</td><td data-l="Autres jours">${fmtG(mo,m)}</td><td data-l="Écart">${(mc-mo>0?'+':'')+fmtG(mc-mo,m)}</td></tr>`);
+    if(mk)notes.push(`${m[1]} ${z>0?'plus haut':'plus bas'} que d'habitude (${(mc-mo>0?'+':'')+fmtG(mc-mo,m)})`)}
+  if(!rows.length)return `<div class="card"><h2>Montre Garmin</h2><p class="mu">${esc(gStatus())} Pas encore de crise qui tombe sur ces dates.</p></div>`;
+  return `<div class="card"><h2>Montre Garmin</h2><p class="mu" style="margin:4px 0 10px">Valeurs avant tes crises comparées aux jours sans migraine.</p>
+  ${notes.length?`<div class="wx" style="margin-bottom:12px"><b>Avant tes crises :</b> ${esc(notes.join(' ; '))}.</div>`:''}
+  <table class="gt stack"><thead><tr><th>Mesure</th><th>Avant crise</th><th>Autres jours</th><th>Écart</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+  <p class="mu" style="font-size:13px;margin:10px 0 0">${maxN<10?'Résultat encore fragile : il faut une dizaine de crises pour que ça devienne parlant. ':''}Un écart montre un lien, pas forcément une cause (par exemple, le stress peut monter parce que la migraine commence).</p></div>`;
+}
+
+/* Accueil */
+const cm=new Date();cm.setDate(1);cm.setHours(0,0,0,0);
+function home(){
+  const t=new Date(),a=new Date();a.setDate(a.getDate()-29);const A=K(a),B=K(t),md=new Set();
+  for(const e of D)for(const k of mdays(e))if(k>=A&&k<=B)md.add(k);
+  const n=md.size;
+  $('#alert').innerHTML=n>=8?`<div class="warn${n>=10?' hi':''}"><b>${n} jours avec un antidouleur sur les 30 derniers jours.</b> À partir de 10 jours par mois (triptans) ou 15 jours (ibuprofène, paracétamol), il y a un risque de céphalée par abus de médicaments. Parles-en à ton médecin.</div>`:'';
+  const act=D.find(e=>!e.end);
+  if(!act){$('#hero').innerHTML=`<button class="hero" id="go"><p style="font-size:15px;opacity:.85">Un tap enregistre l'heure de début</p><p class="big">Crise en cours</p><p>Tu complètes le reste plus tard.</p></button>`}
+  else{
+    $('#hero').innerHTML=`<div class="live"><p class="mu"><span class="pulse"></span>Crise en cours depuis</p><p class="big" id="el">${dur(Date.now()-new Date(act.start))}</p><p class="mu">${fD(act.start)} à ${fT(act.start)}${act.pos&&act.pos.name?' · '+esc(act.pos.name):''}</p>
+    <p class="lbl">Intensité maintenant</p><div class="ints">${ints(act.int,'data-qi')}</div>
+    <p class="lbl">J'ai pris (enregistre l'heure)</p><div class="chips">${S.meds.map(m=>`<button class="chip" data-qm="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    ${(act.meds||[]).length?`<ul class="taken">${act.meds.map(m=>`<li><span>${esc(m.name)}</span><span class="mu">${fT(m.time)}</span></li>`).join('')}</ul>`:''}
+    <div class="row"><button class="btn" data-ed="${act.id}">Compléter</button><button class="btn pri" id="stop">Terminer la crise</button></div></div>`;
+  }
+  const y=cm.getFullYear(),mo=cm.getMonth(),nd=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+6)%7,m=dmap(),today=K(t);
+  $('#mt').textContent=cm.toLocaleDateString('fr-CH',{month:'long',year:'numeric'});
+  let h=['L','M','M','J','V','S','D'].map(x=>`<span class="h">${x}</span>`).join('')+'<span></span>'.repeat(first),mig=0,med=0;
+  for(let d=1;d<=nd;d++){const k=`${y}-${p2(mo+1)}-${p2(d)}`,o=m[k],on=o&&o.ids.length;if(on)mig++;if(o&&o.med)med++;
+    h+=`<button class="d${on?hot(o.i):''}${k===today?' td':''}" data-day="${k}" style="--k:${on?Math.max(kk(o.i),14):0}%" aria-label="${d}${on?', migraine':''}${o&&o.med?', médicament':''}">${d}${o&&o.med?'<i></i>':''}</button>`}
+  $('#cal').innerHTML=h;
+  const ms=`${y}-${p2(mo+1)}`,E=D.filter(e=>e.start.startsWith(ms)),wi=E.filter(e=>e.int!=null&&e.int!==''),fin=E.filter(e=>e.end);
+  const ai=wi.length?(wi.reduce((s,e)=>s+ +e.int,0)/wi.length).toFixed(1):'–';
+  const ad=fin.length?dur(fin.reduce((s,e)=>s+(new Date(e.end)-new Date(e.start)),0)/fin.length):'–';
+  $('#kp').innerHTML=`<div><b>${mig}</b><span>jours de crise</span></div><div><b>${med}</b><span>jours avec médic.</span></div><div><b>${ai}</b><span>intensité moy.</span></div><div><b style="font-size:clamp(16px,4.5vw,22px)">${ad}</b><span>durée moy.</span></div>`;
+}
+
+/* Journal */
+function journal(){
+  const q=$('#q').value.trim().toLowerCase();
+  const arr=[...D].sort((a,b)=>b.start.localeCompare(a.start)).filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+  if(!arr.length){$('#list').innerHTML=`<p class="empty">${D.length?'Aucun résultat.':'Aucune crise enregistrée pour le moment.<br>Utilise le bouton « Crise en cours » sur l\'accueil.'}</p>`;return}
+  let last='',h='';
+  for(const e of arr){const mo=new Date(e.start).toLocaleDateString('fr-CH',{month:'long',year:'numeric'});if(mo!==last){h+=`<p class="mo">${mo}</p>`;last=mo}
+    const meds=(e.meds||[]).filter(m=>m.name).map(m=>m.name+(m.eff?` (${m.eff.toLowerCase()})`:'')).join(', ');
+    h+=`<button class="it" data-ed="${e.id}"><span class="badge${hot(e.int)}" style="--k:${kk(e.int)}%">${e.int??'–'}</span><span class="tx"><b>${fD(e.start)} · ${fT(e.start)}</b><span class="mu">${e.end?dur(new Date(e.end)-new Date(e.start)):'en cours'}${(e.loc||[]).length?' · '+esc(e.loc.join(', ')):''}${e.aura?' · aura':''}${e.pos&&e.pos.name?' · '+esc(e.pos.name):''}</span>${meds?`<span class="mu">${esc(meds)}</span>`:''}${(e.trig||[]).length?`<span class="tags">${e.trig.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}</span></button>`}
+  $('#list').innerHTML=h;
+}
+
+/* Analyse */
+let per=6;
+function cnt(list){const c={};for(const x of list)c[x]=(c[x]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function bars(rows,tot,unit,cls){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>`<div class="br"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="bar ${cls||''}"><i style="width:${r[1]/mx*100}%"></i></div><b>${unit==='%'?Math.round(r[1]/tot*100)+' %':r[1]+' '+unit}</b></div>`).join('')}
+function period(){const t=new Date();let s;if(per==='all'){s=D.length?new Date(D.reduce((a,e)=>e.start<a?e.start:a,D[0].start)):new Date(t)}else{s=new Date(t.getFullYear(),t.getMonth()-per+1,1)}s.setDate(1);s.setHours(0,0,0,0);return s}
+function stats(){
+  $('#per').innerHTML=[[3,'3 mois'],[6,'6 mois'],[12,'12 mois'],['all','Tout']].map(([v,l])=>`<button class="chip" data-per="${v}" aria-pressed="${per==v}">${l}</button>`).join('');
+  const s=period(),sk=K(s),E=D.filter(e=>e.start.slice(0,10)>=sk);
+  if(!E.length){$('#st').innerHTML='<p class="empty">Pas encore assez de données sur cette période.</p>';return}
+  const m=dmap(),t=new Date(),months=[];const c=new Date(s);
+  while(c<=t){const y=c.getFullYear(),mo=c.getMonth(),pre=`${y}-${p2(mo+1)}`;let a=0,b=0;for(const k in m)if(k.startsWith(pre)){if(m[k].ids.length)a++;if(m[k].med)b++}
+    months.push([c.toLocaleDateString('fr-CH',{month:'short',year:'2-digit'}),a,b]);c.setMonth(c.getMonth()+1)}
+  const n=E.length,wi=E.filter(e=>e.int!=null&&e.int!==''),fin=E.filter(e=>e.end);
+  const avgM=(months.reduce((x,r)=>x+r[1],0)/months.length).toFixed(1),avgMed=(months.reduce((x,r)=>x+r[2],0)/months.length).toFixed(1);
+  const ai=wi.length?(wi.reduce((x,e)=>x+ +e.int,0)/wi.length).toFixed(1):'–';
+  const ad=fin.length?dur(fin.reduce((x,e)=>x+(new Date(e.end)-new Date(e.start)),0)/fin.length):'–';
+  const md={};for(const e of E)for(const x of e.meds||[]){if(!x.name)continue;const o=md[x.name]||(md[x.name]={n:0,c:0,p:0,r:0});o.n++;if(x.eff){o.r++;if(x.eff==='Complet')o.c++;if(x.eff==='Partiel')o.p++}}
+  const wd=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'].map((d,i)=>[d,E.filter(e=>(new Date(e.start).getDay()+6)%7===i).length]);
+  const W=E.filter(e=>e.wx&&e.wx.dp!=null),drop=W.filter(e=>e.wx.dp<=-3).length;
+  const sl=E.filter(e=>e.sleep!==''&&e.sleep!=null),asl=sl.length?(sl.reduce((x,e)=>x+ +e.sleep,0)/sl.length).toFixed(1):null;
+  $('#st').innerHTML=`<div class="card"><div class="big2"><div><b>${avgM}</b><span>jours de migraine / mois</span></div><div><b>${avgMed}</b><span>jours avec médicament / mois</span></div><div><b>${ai}</b><span>intensité moyenne /10</span></div><div><b style="font-size:20px">${ad}</b><span>durée moyenne</span></div></div>
+    <p class="mu" style="margin:12px 0 0">${n} crise${n>1?'s':''} · aura dans ${Math.round(E.filter(e=>e.aura).length/n*100)} %${asl?` · ${asl} h de sommeil en moyenne la nuit d'avant`:''}</p></div>
+  <div class="card"><h2>Jours de migraine par mois</h2><div style="margin-top:12px">${bars(months.map(r=>[r[0],r[1]]),0,'j')}</div></div>
+  ${(()=>{const r=cnt(E.flatMap(e=>e.trig||[])).slice(0,8);return r.length?`<div class="card"><h2>Déclencheurs les plus fréquents</h2><p class="mu" style="margin:4px 0 10px">Part des crises où il était présent</p>${bars(r,n,'%','a')}</div>`:''})()}
+  ${Object.keys(md).length?`<div class="card"><h2>Médicaments</h2>${Object.entries(md).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<div class="br"><span title="${esc(k)}">${esc(k)}</span><div class="bar"><i style="width:${o.r?o.c/o.r*100:0}%"></i></div><b>${o.n} prise${o.n>1?'s':''}</b></div><p class="mu" style="margin:0 0 8px;font-size:13px">${o.r?`Soulagement complet ${Math.round(o.c/o.r*100)} %, partiel ${Math.round(o.p/o.r*100)} % (sur ${o.r} évaluée${o.r>1?'s':''})`:'Efficacité pas encore évaluée'}</p>`).join('')}</div>`:''}
+  ${(()=>{const r=cnt(E.flatMap(e=>e.loc||[])).slice(0,5),y=cnt(E.flatMap(e=>e.sym||[])).slice(0,5);return r.length||y.length?`<div class="card">${r.length?`<h2>Localisation</h2><div style="margin-top:10px">${bars(r,n,'%')}</div>`:''}${y.length?`<h3>Symptômes associés</h3>${bars(y,n,'%')}`:''}</div>`:''})()}
+  ${(()=>{const r=cnt(E.filter(e=>e.pos&&e.pos.name).map(e=>e.pos.name)).slice(0,6);return r.length?`<div class="card"><h2>Lieux</h2><div style="margin-top:10px">${bars(r,n,'%')}</div></div>`:''})()}
+  ${gAnalysis(E)}
+  <div class="card"><h2>Jour de début</h2><div style="margin-top:10px">${bars(wd,n,'%')}</div></div>
+  ${W.length?`<div class="card"><h2>Météo</h2><p>La pression avait baissé d'au moins 3 hPa en 24 h avant <b>${Math.round(drop/W.length*100)} %</b> des crises (${W.length} avec données météo).</p></div>`:''}
+  <div class="row"><button class="btn pri" id="sum">Copier le résumé pour le médecin</button></div>`;
+  $('#sum').onclick=()=>{const tr=cnt(E.flatMap(e=>e.trig||[])).slice(0,5).map(r=>`${r[0]} (${Math.round(r[1]/n*100)} %)`).join(', ');
+    const me=Object.entries(md).map(([k,o])=>`${k} : ${o.n} prises${o.r?`, soulagement complet ${Math.round(o.c/o.r*100)} %`:''}`).join('\n- ');
+    copy(`Suivi des migraines du ${s.toLocaleDateString('fr-CH')} au ${t.toLocaleDateString('fr-CH')}\n\nNombre de crises : ${n}\nJours de migraine par mois (moyenne) : ${avgM}\nJours avec médicament par mois (moyenne) : ${avgMed}\nIntensité moyenne : ${ai}/10\nDurée moyenne : ${ad}\nAura : ${Math.round(E.filter(e=>e.aura).length/n*100)} % des crises\n${me?`\nMédicaments :\n- ${me}\n`:''}${tr?`\nDéclencheurs fréquents : ${tr}\n`:''}\nDétail par mois :\n${months.map(r=>`- ${r[0]} : ${r[1]} j de migraine, ${r[2]} j avec médicament`).join('\n')}`)};
+}
+
+/* Réglages */
+function settings(){$('#s-meds').value=S.meds.join('\n');$('#s-trig').value=S.trig.join('\n');$('#s-lat').value=S.lat;$('#g-st').textContent=gStatus();$('#s-gps').checked=S.gps!==false;$('#s-lon').value=S.lon;$('#ver').textContent=`Mes migraines · version ${VER} · ${D.length} crise${D.length>1?'s':''} enregistrée${D.length>1?'s':''}`;$('#ml').innerHTML=S.meds.map(m=>`<option value="${esc(m)}">`).join('')}
+const lines=v=>[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];
+$('#s-save').onclick=()=>{S.meds=lines($('#s-meds').value);S.trig=lines($('#s-trig').value);save();settings();toast('Listes enregistrées')};
+$('#s-gps').onchange=ev=>{S.gps=ev.target.checked;save();if(S.gps)getPos().then(()=>toast('Localisation autorisée')).catch(()=>toast('Localisation refusée ou indisponible'))};
+$('#s-wx').onclick=()=>{S.lat=$('#s-lat').value.trim().replace(',','.');S.lon=$('#s-lon').value.trim().replace(',','.');save();toast('Lieu enregistré')};
+const json=()=>JSON.stringify({app:'Mes migraines',version:VER,exporte:now(),crises:D,reglages:S,garmin:G},null,1);
+function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const H=['debut','fin','duree_min','intensite','localisation','type','aura','aura_min','symptomes','impact','medicaments','declencheurs','sommeil_h','lieu','latitude','longitude','pression_hPa','variation_24h','notes'];
+  return '﻿'+[H.join(';'),...[...D].sort((a,b)=>a.start.localeCompare(b.start)).map(e=>[e.start,e.end,e.end?Math.round((new Date(e.end)-new Date(e.start))/60000):'',e.int,(e.loc||[]).join(', '),(e.type||[]).join(', '),e.aura?'oui':'non',e.auraMin,(e.sym||[]).join(', '),e.imp,(e.meds||[]).map(m=>[m.name,m.dose,fT(m.time),m.eff].filter(Boolean).join(' ')).join(' | '),(e.trig||[]).join(', '),e.sleep,e.pos?.name,e.pos?.lat,e.pos?.lon,e.wx?.p,e.wx?.dp,e.notes].map(q).join(';'))].join('\r\n')}
+$('#x-json').onclick=()=>dl(`migraines-${K(new Date())}.json`,json(),'application/json');
+$('#x-csv').onclick=()=>dl(`migraines-${K(new Date())}.csv`,csv(),'text/csv');
+$('#g-imp').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;try{const r=await gImport(fs);$('#g-st').textContent=gStatus();toast(r.days?`Import terminé : ${r.nf} fichier${r.nf>1?'s':''} lu${r.nf>1?'s':''}`:'Aucune donnée Garmin reconnue dans ce fichier')}catch(e){$('#g-st').textContent=gStatus();toast(e.message==='lib'?'Connexion nécessaire pour lire un zip':'Import impossible')}};
+$('#g-del').onclick=async()=>{if(await ask('<h2>Effacer les données Garmin ?</h2><p>Tes crises sont conservées.</p>','Effacer')){G={};save();settings();toast('Données Garmin effacées')}};
+$('#c-json').onclick=()=>copy(json());
+$('#imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.crises;if(!Array.isArray(arr))throw 0;let a=0;for(const e of arr){if(!e||!e.id||!e.start)continue;const i=D.findIndex(x=>x.id===e.id);if(i<0){D.push(e);a++}else D[i]=e}if(j.garmin&&typeof j.garmin==='object')Object.assign(G,j.garmin);if(j.reglages){S.meds=j.reglages.meds||S.meds;S.trig=j.reglages.trig||S.trig}save();render();toast(`${a} crise${a>1?'s':''} ajoutée${a>1?'s':''}`)}catch(e){toast('Fichier non reconnu')}ev.target.value=''};
+$('#wipe').onclick=async()=>{if(await ask('<h2>Tout effacer ?</h2><p>Toutes les crises seront supprimées de ce téléphone. Exporte d\'abord si tu veux garder une copie.</p>','Effacer')){D=[];save();render();toast('Données effacées')}};
+
+/* Fiche */
+let cur=null;
+const grp=(g,opts,sel,single)=>[...new Set([...opts,...(sel||[])])].map(o=>`<button type="button" class="chip" data-g="${g}"${single?' data-s="1"':''} data-v="${esc(o)}" aria-pressed="${(sel||[]).includes(o)}">${esc(o)}</button>`).join('');
+const medRow=m=>`<div class="med"><input class="inp" list="ml" placeholder="Médicament" data-k="name" value="${esc(m.name)}"><input class="inp" placeholder="Dose" data-k="dose" value="${esc(m.dose)}"><button type="button" class="x" data-rm aria-label="Retirer">×</button><input class="inp w" type="datetime-local" data-k="time" value="${esc(m.time)}"><select class="inp" data-k="eff" aria-label="Efficacité après 2 h"><option value="">Effet à 2 h ?</option>${EFF.map(x=>`<option${m.eff===x?' selected':''}>${x}</option>`).join('')}</select></div>`;
+function posHtml(p){return p?`<div class="wx">${esc(p.name||'Lieu enregistré')} · <a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=13/${p.lat}/${p.lon}" target="_blank" rel="noopener">voir sur la carte</a>${p.acc?` <span class="mu">(± ${p.acc} m)</span>`:''}</div>`:'<p class="mu" style="margin:0">Pas de lieu enregistré.</p>'}
+function wxHtml(w){return w?`<div class="wx">Pression ${w.p} hPa${w.dp!=null?` (${w.dp>0?'+':''}${w.dp} hPa en 24 h)`:''} · ${w.t} °C</div>`:'<p class="mu" style="margin:0">Pas de données météo.</p>'}
+function openForm(e,preset){
+  const isNew=!e;cur=e?JSON.parse(JSON.stringify(e)):Object.assign({id:uid(),start:now(),end:now(),int:null,loc:[],type:[],aura:false,auraMin:'',sym:[],imp:'',meds:[],trig:[],sleep:'',notes:'',wx:null},preset||{});
+  const c=cur;
+  $('#f').innerHTML=`<div class="sh"><button type="button" class="btn" data-x>Fermer</button><h2>${isNew?'Nouvelle crise':'Modifier la crise'}</h2><button class="btn pri">Enregistrer</button></div>
+  <div class="two"><label class="fld"><span>Début</span><input class="inp" type="datetime-local" name="start" value="${esc(c.start)}" required></label><label class="fld"><span>Fin</span><input class="inp" type="datetime-local" name="end" value="${esc(c.end)}"${c.end?'':' disabled'}></label></div>
+  <label class="chk"><input type="checkbox" name="ongoing"${c.end?'':' checked'}> Toujours en cours</label>
+  <p class="lbl">Intensité au pic</p><div class="ints">${ints(c.int,'data-g="int" data-s="1"')}</div>
+  <p class="lbl">Où</p><div class="chips">${grp('loc',LOC,c.loc)}</div>
+  <p class="lbl">Type de douleur</p><div class="chips">${grp('type',TYPE,c.type)}</div>
+  <p class="lbl">Aura (troubles visuels, fourmillements…)</p><div class="chips">${grp('aura',['Non','Oui'],[c.aura?'Oui':'Non'],1)}</div>
+  <label class="fld"><span>Durée de l'aura (minutes)</span><input class="inp" type="number" min="0" inputmode="numeric" name="auraMin" value="${esc(c.auraMin)}"></label>
+  <p class="lbl">Symptômes associés</p><div class="chips">${grp('sym',SYM,c.sym)}</div>
+  <p class="lbl">Impact sur la journée</p><div class="chips">${grp('imp',IMP,c.imp?[c.imp]:[],1)}</div>
+  <h3>Médicaments</h3><div id="meds">${(c.meds||[]).map(medRow).join('')}</div><button type="button" class="btn" data-addmed style="width:100%">+ Ajouter un médicament</button>
+  <h3>Déclencheurs possibles</h3><div class="chips">${grp('trig',S.trig,c.trig)}</div>
+  <label class="fld" style="margin-top:18px"><span>Heures de sommeil la nuit d'avant</span><input class="inp" type="number" min="0" max="24" step="0.5" inputmode="decimal" name="sleep" value="${esc(c.sleep)}"></label>
+  ${gDay(c.start.slice(0,10))?`<p class="lbl">Montre Garmin</p>${gDay(c.start.slice(0,10))}`:''}
+  <h3>Lieu et météo au début</h3><div id="pb">${posHtml(c.pos)}</div><div id="wxb" style="margin-top:8px">${wxHtml(c.wx)}</div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn" data-gps>Ma position actuelle</button><button type="button" class="btn" data-wx>Récupérer la météo</button></div>
+  <label class="fld" style="margin-top:18px"><span>Notes</span><textarea class="inp" name="notes" placeholder="Contexte, ce qui a aidé…">${esc(c.notes)}</textarea></label>
+  ${isNew?'':'<div class="row"><button type="button" class="btn danger" data-del>Supprimer cette crise</button></div>'}`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.classList.add('lock');
+}
+function closeForm(){$('#sheet').hidden=true;document.body.classList.remove('lock');cur=null}
+$('#f').addEventListener('change',ev=>{if(ev.target.name==='ongoing'){const en=$('#f').elements.end;en.disabled=ev.target.checked;if(!ev.target.checked&&!en.value)en.value=now()}});
+$('#f').addEventListener('submit',ev=>{
+  ev.preventDefault();const f=$('#f'),el=f.elements,g=n=>[...f.querySelectorAll(`[data-g="${n}"][aria-pressed="true"]`)].map(b=>b.dataset.v);
+  const c=cur;c.start=el.start.value;c.end=el.ongoing.checked?'':el.end.value;
+  if(!c.start)return toast('Indique le début de la crise');
+  if(c.end&&c.end<c.start)return toast('La fin est avant le début');
+  if(!c.end&&D.some(e=>!e.end&&e.id!==c.id))return toast('Une autre crise est déjà en cours');
+  const iv=g('int')[0];c.int=iv==null?null:+iv;c.loc=g('loc');c.type=g('type');c.aura=g('aura')[0]==='Oui';c.auraMin=el.auraMin.value;c.sym=g('sym');c.imp=g('imp')[0]||'';c.trig=g('trig');c.sleep=el.sleep.value;c.notes=el.notes.value.trim();
+  c.meds=[...f.querySelectorAll('.med')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o}).filter(m=>m.name);
+  const i=D.findIndex(e=>e.id===c.id);if(i<0)D.push(c);else D[i]=c;
+  save();closeForm();render();toast('Crise enregistrée');
+  if(!c.wx&&coords(c))enrich(c,false);
+});
+
+/* Clics */
+const views={home,log:journal,stats,set:settings};let tab='home';
+function render(){views[tab]()}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.tab){tab=ds.tab;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+tab);document.querySelectorAll('[data-tab]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');window.scrollTo(0,0);render();return}
+  if(ds.g){ev.preventDefault();const on=b.getAttribute('aria-pressed')==='true';if(ds.s)b.parentElement.querySelectorAll(`[data-g="${ds.g}"]`).forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(ds.s&&ds.g==='aura'?true:!on));return}
+  if(b.id==='go'){const e={id:uid(),start:now(),end:'',int:null,loc:[],type:[],aura:false,auraMin:'',sym:[],imp:'',meds:[],trig:[],sleep:'',notes:'',wx:null};D.push(e);save();home();toast('Début enregistré à '+fT(e.start));enrich(e,true);return}
+  const act=D.find(e=>!e.end);
+  if(ds.qi!=null&&act){act.int=+ds.v;save();home();return}
+  if(ds.qm&&act){act.meds=act.meds||[];act.meds.push({name:ds.qm,dose:'',time:now(),eff:''});save();home();toast(ds.qm+' noté à '+fT(now()));return}
+  if(b.id==='stop'&&act){act.end=now();save();home();openForm(act);toast('Fin enregistrée, complète si tu veux');return}
+  if(ds.ed){const e=D.find(x=>x.id===ds.ed);if(e)openForm(e);return}
+  if(ds.day){const m=dmap()[ds.day];if(m&&m.ids.length){openForm(D.find(x=>x.id===m.ids[0]));return}if(ds.day>K(new Date()))return toast('Ce jour est dans le futur');openForm(null,{start:ds.day+'T08:00',end:ds.day+'T12:00'});return}
+  if(b.id==='past'){openForm(null);return}
+  if(b.id==='pm'||b.id==='nm'){cm.setMonth(cm.getMonth()+(b.id==='pm'?-1:1));home();return}
+  if(ds.per){per=ds.per==='all'?'all':+ds.per;stats();return}
+  if(ds.x!=null){closeForm();return}
+  if(ds.addmed!=null){$('#meds').insertAdjacentHTML('beforeend',medRow({name:'',dose:'',time:now(),eff:''}));$('#meds .med:last-child input').focus();return}
+  if(ds.rm!=null){b.closest('.med').remove();return}
+  if(ds.gps!=null){$('#pb').innerHTML='<p class="mu" style="margin:0">Recherche de la position…</p>';try{const p=await getPos();p.name=await placeName(p);cur.pos=p}catch(e){toast('Position indisponible : vérifie l\'autorisation de localisation')}$('#pb').innerHTML=posHtml(cur.pos);return}
+  if(ds.wx!=null){const st=$('#f').elements.start.value;$('#wxb').innerHTML='<p class="mu" style="margin:0">Chargement…</p>';try{if(!coords(cur))throw 0;cur.wx=await getWx(st,coords(cur));$('#wxb').innerHTML=wxHtml(cur.wx)}catch(e){$('#wxb').innerHTML='<p class="mu" style="margin:0">Météo indisponible pour cette date ou hors connexion.</p>'}return}
+  if(ds.del!=null){if(await ask('<h2>Supprimer cette crise ?</h2><p>Cette action est définitive.</p>','Supprimer')){D=D.filter(x=>x.id!==cur.id);save();closeForm();render();toast('Crise supprimée')}return}
+});
+$('#q').addEventListener('input',journal);
+setInterval(()=>{const el=$('#el'),a=D.find(e=>!e.end);if(el&&a)el.textContent=dur(Date.now()-new Date(a.start))},30000);
+settings();home();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : ferme et rouvre l\'app')})})}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
