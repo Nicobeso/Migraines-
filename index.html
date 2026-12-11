@@ -3,89 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#4a3f8c">
+<meta name="theme-color" content="#191c24">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Mes migraines</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calme, clinique, lisible même pendant une crise
-   IDEA: un carnet de douleur de poche, comme celui que tend le neurologue
-   PICTURE: le grand bouton « Crise en cours » puis le calendrier coloré par intensité
-   COLOUR and TYPE: indigo profond + corail pour la douleur ; Atkinson Hyperlegible
-   LAYOUT: colonne unique de 640px, navigation fixe en bas, fiche plein écran */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#14131b);--card:light-dark(#fff,#1f1d29);--ink:light-dark(#1e1c2a,#edecf4);--mu:light-dark(#67637c,#a19db5);--line:light-dark(#e3e1eb,#302d3e);--pri:light-dark(#4a3f8c,#b2a6f6);--on:light-dark(#fff,#17151f);--soft:light-dark(#ece9f8,#2a2640);--acc:light-dark(#d9482f,#ff7a5f);--warn:light-dark(#fff3dc,#3a2f14)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Pénombre : sombre par défaut pour les yeux sensibles à la lumière.
+   Une seule famille lisible, l'échelle de douleur sauge → braise, un disque de crise comme seul élément fort. */
+:root{--bg:#191c24;--s1:#21252f;--s2:#2a2f3b;--line:#363c4a;--ink:#e4dfd4;--mu:#9d998f;--moon:#e3c98f;--on:#1b1d23;--ember:#d9644c;--warnbg:#3b2a24;--fill:#16181f;color-scheme:dark}
+:root[data-ui=light]{--bg:#e9ecef;--s1:#f7f8f9;--s2:#dde1e6;--line:#cbd1d8;--ink:#1d212a;--mu:#596170;--moon:#6b5320;--on:#fff;--ember:#b8452f;--warnbg:#f4ddd3;color-scheme:light}
+:root{--acc:var(--ember);--pri:var(--moon);--card:var(--s1);--soft:var(--s2);--warn:var(--warnbg)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-body.lock{overflow:hidden}
 [hidden]{display:none!important}
-h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:22px}h3{font-size:17px;margin:22px 0 8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:21px}h3{font-size:17px;margin:26px 0 10px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
-.mu{color:var(--mu)}.lbl{font-size:14px;color:var(--mu);margin:16px 0 8px}
-.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-weight:700}
-.pri{background:var(--pri);color:var(--on);border-color:var(--pri)}
-.danger{color:var(--acc)}
+a{color:var(--moon)}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+.mu{color:var(--mu)}.lbl{font-size:15px;color:var(--mu);margin:20px 0 10px}
+.card{background:var(--s1);border-radius:22px;padding:20px;margin:16px 0}
+.card>h2+.mu,.card>h2+p{margin-top:6px}
+.btn{min-height:50px;border-radius:14px;border:0;background:var(--s2);padding:0 18px;font-weight:600}
+.pri{background:var(--moon);color:var(--on)}
+.danger{color:var(--ember);background:none;box-shadow:inset 0 0 0 1px var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.row>.btn{flex:1 1 140px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
-.chip[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
-.ints{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
-.iv{height:44px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) var(--k),var(--card));font-weight:700;padding:0}
-.iv.hot{color:#fff}.iv[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;border:0;background:var(--s2)}
+.chip[aria-pressed=true]{background:var(--moon);color:var(--on);font-weight:600}
+/* échelle de douleur continue */
+.ints{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;border-radius:14px;overflow:hidden}
+.iv{height:52px;border:0;background:var(--c);color:var(--fill);font-weight:600;padding:0;opacity:.62;transition:opacity .15s}
+.iv[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px var(--fill),inset 0 0 0 5px var(--c);font-size:19px}
+.ints:not(:has([aria-pressed=true])) .iv{opacity:.85}
+/* en-tête */
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 2px}
+.top svg{width:30px;height:30px;flex:none}
+.top h1{font-size:21px;flex:1}
+.top time{font-size:15px;color:var(--mu)}
+/* disque de crise */
+.start{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;padding:40px 0 34px 28px}
+.hero{width:clamp(136px,37vw,180px);aspect-ratio:1;border-radius:50%;border:0;background:var(--ember);color:#fff8f2;font-size:22px;font-weight:600;line-height:1.1;box-shadow:0 0 0 12px color-mix(in srgb,var(--ember) 20%,transparent),0 0 0 26px color-mix(in srgb,var(--ember) 8%,transparent);transition:transform .12s}
+.hero:active{transform:scale(.96)}
+.start p{margin:0;color:var(--mu);font-size:16px}
+.start p b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.live{background:var(--s1);border-radius:24px;padding:22px 20px;margin:16px 0;box-shadow:inset 0 0 0 2px var(--ember)}
+.live .big{font-size:clamp(50px,16vw,72px);font-weight:300;letter-spacing:-.02em;line-height:1;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ember);margin-right:8px;vertical-align:1px;animation:pu 1.8s ease-in-out infinite}
+@keyframes pu{50%{opacity:.3}}
+.taken{list-style:none;padding:0;margin:12px 0 0}.taken li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.warn{background:var(--warnbg);border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16px}
+.warn.hi{box-shadow:inset 4px 0 0 var(--ember)}
+/* mois */
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mh h2{font-size:20px}.mh h2::first-letter{text-transform:uppercase}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:var(--s2);font-size:22px;line-height:1}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 20px}
+.kp b{display:block;font-size:clamp(26px,8vw,36px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}.kp span{display:block;font-size:13px;color:var(--mu);margin-top:6px;line-height:1.25}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}
+.cal .h{font-size:13px;color:var(--mu);text-align:center}
+.d{aspect-ratio:1;max-width:46px;justify-self:center;width:100%;border-radius:50%;border:0;background:var(--c,transparent);position:relative;padding:0;font-size:15px;color:var(--mu)}
+.d.on{color:var(--fill);font-weight:600}
+.d.td{box-shadow:inset 0 0 0 2px var(--moon);color:var(--ink)}.d.on.td{color:var(--fill);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--moon)}
+.d i{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--moon)}.d.on i{background:var(--fill)}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-top:16px;flex-wrap:wrap}
+.scale i{display:block;height:8px;flex:0 1 120px;border-radius:4px;background:linear-gradient(90deg,#6f8f88,#aeac74,#d39b5b,#d6764c,#b93d45)}
+.scale em{font-style:normal;margin-left:auto;display:inline-flex;align-items:center;gap:6px}.scale em::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--moon)}
+.ghost{width:100%;min-height:50px;border:1px dashed var(--line);background:none;border-radius:16px;color:var(--mu);margin-bottom:8px}
+/* journal */
+.search{width:100%;min-height:50px;border-radius:14px;border:0;background:var(--s1);padding:0 16px;margin:16px 0 4px}
+.mo{font-size:15px;color:var(--mu);margin:24px 0 8px}.mo::first-letter{text-transform:uppercase}
+.it{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px}
+.badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:18px;background:var(--c,var(--s2));color:var(--fill)}
+.tx{display:flex;flex-direction:column;gap:2px;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags i{font-style:normal;font-size:13px;background:var(--s2);border-radius:8px;padding:2px 9px}
+.empty{color:var(--mu);padding:48px 6px;font-size:17px}
+/* analyse */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px;padding:5px 0}
+.br>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br b{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--s2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--moon);border-radius:4px}
+.bar.a i{background:var(--ember)}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.big2 b{display:block;font-size:36px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}.big2 span{display:block;font-size:14px;color:var(--mu);margin-top:6px}
+.gt{width:100%;border-collapse:collapse;font-size:15px}.gt th{text-align:right;font-size:13px;color:var(--mu);font-weight:400;padding:6px 4px}.gt th:first-child,.gt td:first-child{text-align:left}.gt td{text-align:right;padding:9px 4px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}.gt td:first-child{white-space:normal}
+.gt tr.mk td:first-child{box-shadow:inset 3px 0 0 var(--ember);padding-left:10px}.gt tr.mk td{font-weight:600}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mu);font-weight:400}.stack td:first-child{padding-inline-start:0}.stack tr.mk td:first-child{padding-left:10px}.stack td:first-child::before{display:none}}
+/* formulaires */
+.fld{display:block;margin:14px 0}.fld>span{display:block;font-size:15px;color:var(--mu);margin-bottom:6px}
+.inp{width:100%;min-height:50px;border-radius:14px;border:0;background:var(--s2);padding:10px 14px;font-size:16px}
+textarea.inp{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--moon)}
+.wx{background:var(--s2);border-radius:14px;padding:12px 14px;font-size:15px}
+/* navigation */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px max(8px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));z-index:10}
+.tabs button{background:none;border:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mu);position:relative}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs [aria-current=page]{color:var(--ink);font-weight:600}
+.tabs [aria-current=page]::before{content:"";position:absolute;top:2px;width:5px;height:5px;border-radius:50%;background:var(--moon)}
+/* fiche, fenêtres */
+.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-bottom:40px}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);z-index:1}
+.sh h2{font-size:18px;text-align:center}
+.med{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.med .w{grid-column:1/3}
+.x{width:44px;height:50px;border-radius:14px;border:0;background:var(--s2);font-size:20px}
+.modal{position:fixed;inset:0;background:rgb(10 11 15 / .6);display:grid;place-items:center;z-index:60;padding:16px}
+.modal>div{background:var(--s1);border-radius:22px;padding:22px;max-width:440px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+/* démo et présentation */
+.demo{position:sticky;top:0;z-index:15;background:var(--ember);color:#fff8f2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px max(18px,calc((100vw - 640px)/2 + 18px));font-size:15px}
+.demo button{background:#fff8f2;color:#1b1d23;border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:600}
+.tour{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.tt{display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+.tt button{background:none;border:0;color:var(--mu);min-height:44px;padding:0 8px}
+#tcount{color:var(--mu);font-size:14px}
+.tr{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tr::-webkit-scrollbar{display:none}
+.ts{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 24px;overflow-y:auto}
+.ts>*{max-width:440px;width:100%}
+.ts h2{font-size:clamp(27px,7.5vw,34px);line-height:1.1;margin:28px 0 12px}
+.ts p{margin:0 0 10px;font-size:17px;color:var(--mu)}
+.ts .note{font-size:15px;color:var(--moon)}
+.mock{background:var(--s1);border-radius:24px;padding:18px;min-height:170px}
+.mock .lbl{margin:2px 0 10px}
+.mock .start{padding:30px 6px 30px 28px}
+.tb{display:flex;gap:10px;padding:14px 18px;align-items:center}
+.tb .btn{flex:1}.tb .btn.go{background:var(--moon);color:var(--on)}
+.dots{display:flex;gap:6px;justify-content:center;padding-top:4px}.dots i{width:7px;height:7px;border-radius:4px;background:var(--mu);opacity:.45;transition:width .2s}.dots i.on{opacity:1;width:22px;background:var(--moon)}
+.tdemo{width:100%;margin-top:14px;min-height:50px;border-radius:14px;border:1px solid var(--moon);background:none;color:var(--moon);font-weight:600}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mcal span{aspect-ratio:1;border-radius:50%;background:var(--c,var(--s2))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-.top{display:flex;align-items:center;gap:10px;padding:18px 0 4px}
-.top svg{width:34px;height:34px;flex:none}
-.top h1{font-size:24px}
-</style>
 <header class="wrap top">
-  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#4a3f8c"/><path d="M7 22h6l3-8 5 15 4-11 2 4h6" fill="none" stroke="#ff7a5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>Mes migraines</h1>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d9644c"/><path d="M7 22h6l3-8 5 15 4-11 2 4h6" fill="none" stroke="#fff8f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>Mes migraines</h1><time id="today"></time>
 </header>
 
+<div class="demo" id="demob" hidden><span><b>Mode démo</b> · données d'exemple, rien n'est enregistré</span><button id="demox">Quitter</button></div>
 <main class="wrap">
 
-<style>
-.hero{background:var(--pri);color:var(--on);border-radius:22px;padding:22px;margin:14px 0;border:0;width:100%;text-align:left;display:block}
-.hero .big{font-size:40px;font-weight:700;line-height:1.05;margin:2px 0 6px}
-.hero p{margin:0}
-.pulse{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);margin-right:8px;animation:pu 1.6s ease-in-out infinite}
-@keyframes pu{50%{opacity:.35}}
-.live{background:var(--card);border:2px solid var(--acc);border-radius:22px;padding:20px;margin:14px 0}
-.live .big{font-size:40px;font-weight:700;line-height:1.05;margin:4px 0}
-.taken{list-style:none;padding:0;margin:10px 0 0}.taken li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
-.warn{background:var(--warn);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:15px}
-.warn.hi{border:2px solid var(--acc)}
-.mh{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mh h2{text-transform:capitalize;font-size:20px}
-.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-.kp div{background:var(--soft);border-radius:12px;padding:10px 8px}
-.kp b{display:block;font-size:clamp(20px,6vw,28px);line-height:1.1}.kp span{font-size:13px;color:var(--mu)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.cal .h{font-size:13px;color:var(--mu);text-align:center}
-.d{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) var(--k),var(--card));position:relative;padding:0;font-size:15px}
-.d.hot{color:#fff;border-color:transparent}.d.td{outline:2px solid var(--pri);outline-offset:1px}
-.d i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--pri)}
-.d.hot i{background:#fff}
-.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:12px 0 0}
-.lg span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
-.ghost{width:100%;min-height:48px;border:1px dashed var(--line);background:none;border-radius:14px;color:var(--mu)}
-</style>
 <section id="v-home" class="view">
   <div id="alert"></div>
   <div id="hero"></div>
@@ -93,49 +162,21 @@ button{cursor:pointer}
     <div class="mh"><button class="nav" id="pm" aria-label="Mois précédent">‹</button><h2 id="mt"></h2><button class="nav" id="nm" aria-label="Mois suivant">›</button></div>
     <div class="kp" id="kp"></div>
     <div class="cal" id="cal"></div>
-    <div class="lg"><span><i class="sw" style="background:color-mix(in srgb,var(--acc) 30%,var(--card))"></i>légère</span><span><i class="sw" style="background:var(--acc)"></i>forte</span><span><i class="sw" style="background:var(--pri);border-radius:50%;width:8px;height:8px"></i>médicament</span></div>
+    <div class="scale"><span>0</span><i></i><span>10</span><em>médicament</em></div>
   </div>
   <button class="ghost" id="past">+ Saisir une crise passée</button>
 </section>
 
-<style>
-.search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;margin:14px 0 4px}
-.mo{font-size:14px;color:var(--mu);margin:20px 0 8px;text-transform:capitalize}
-.it{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
-.badge{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:18px;background:color-mix(in srgb,var(--acc) var(--k),var(--card));border:1px solid var(--line)}
-.badge.hot{color:#fff;border-color:transparent}
-.tx{display:flex;flex-direction:column;gap:2px;font-size:15px}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tags i{font-style:normal;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 8px}
-.empty{text-align:center;color:var(--mu);padding:40px 10px}
-</style>
 <section id="v-log" class="view" hidden>
   <input class="search" id="q" type="search" placeholder="Rechercher (médicament, déclencheur, note…)" aria-label="Rechercher">
   <div id="list"></div>
 </section>
 
-<style>
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px;padding:4px 0}
-.br>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.br b{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:7px}
-.bar.a i{background:var(--acc)}
-.gt{width:100%;border-collapse:collapse;font-size:15px}.gt th{text-align:right;font-size:13px;color:var(--mu);font-weight:400;padding:6px 4px}.gt th:first-child,.gt td:first-child{text-align:left}.gt td{text-align:right;padding:8px 4px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}.gt td:first-child{white-space:normal}.gt tr.mk td{background:var(--warn);font-weight:700}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mu)}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
-.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.big2 div{background:var(--soft);border-radius:12px;padding:12px}.big2 b{display:block;font-size:26px}.big2 span{font-size:13px;color:var(--mu)}
-</style>
 <section id="v-stats" class="view" hidden>
   <div class="seg" id="per"></div>
   <div id="st"></div>
 </section>
 
-<style>
-.fld{display:block;margin:12px 0}.fld>span{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
-.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
-textarea.inp{min-height:120px;resize:vertical}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-</style>
 <section id="v-set" class="view" hidden>
   <div class="card">
     <h2>Mes listes</h2>
@@ -149,6 +190,16 @@ textarea.inp{min-height:120px;resize:vertical}
     <p class="mu">La position sert à noter le lieu et la météo (pression, température via Open-Meteo). Si le GPS n'est pas disponible, ces coordonnées de secours sont utilisées.</p>
     <div class="two"><label class="fld"><span>Latitude</span><input class="inp" id="s-lat" inputmode="decimal" placeholder="ex. 46.99"></label><label class="fld"><span>Longitude</span><input class="inp" id="s-lon" inputmode="decimal" placeholder="ex. 6.93"></label></div>
     <button class="btn" id="s-wx">Enregistrer</button>
+  </div>
+  <div class="card">
+    <h2>Affichage</h2>
+    <p class="mu">La pénombre ménage les yeux pendant une crise.</p>
+    <div class="chips" style="margin-top:12px"><button class="chip" data-ui="dark">Pénombre</button><button class="chip" data-ui="light">Clair</button></div>
+  </div>
+  <div class="card">
+    <h2>Découvrir l'application</h2>
+    <p class="mu">Revois la présentation, ou explore l'app remplie de crises et de données Garmin d'exemple. Tes vraies données ne sont pas touchées.</p>
+    <div class="row"><button class="btn pri" id="s-tour">Lancer la présentation</button><button class="btn" id="s-demo">Mode démo</button></div>
   </div>
   <div class="card">
     <h2>Montre Garmin</h2>
@@ -167,12 +218,6 @@ textarea.inp{min-height:120px;resize:vertical}
 </section>
 </main>
 
-<style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:10}
-.tabs button{background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mu);border-radius:12px}
-.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs [aria-current=page]{color:var(--pri);background:var(--soft);font-weight:700}
-</style>
 <nav class="tabs" aria-label="Navigation">
   <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Accueil</button>
   <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Journal</button>
@@ -180,27 +225,20 @@ textarea.inp{min-height:120px;resize:vertical}
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
 </nav>
 
-<style>
-.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-bottom:40px}
-.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);z-index:1}
-.med{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.med .w{grid-column:1/3}
-.x{width:44px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
-.wx{background:var(--soft);border-radius:12px;padding:12px;font-size:15px}
-.modal{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:grid;place-items:center;z-index:30;padding:16px}
-.modal>div{background:var(--card);border-radius:18px;padding:20px;max-width:440px;width:100%}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
-.toast.on{opacity:1}
-</style>
 <div class="sheet" id="sheet" hidden><form class="wrap" id="f" novalidate></form></div>
 <div class="modal" id="modal" hidden><div><div id="mb"></div><div class="row"><button class="btn" id="mno">Annuler</button><button class="btn pri" id="mok">OK</button></div></div></div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-label="Présentation de l'application">
+  <div class="tt"><span id="tcount" style="font-size:14px;opacity:.75"></span><button id="tskip">Passer</button></div>
+  <div class="tr" id="tr"></div>
+  <div class="dots" id="tdots"></div>
+  <div class="tb"><button class="btn" id="tprev">Précédent</button><button class="btn go" id="tnext">Suivant</button></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <datalist id="ml"></datalist>
 
 <script>
 {
-const VER='1.3.0',KEY='migraines.v1',SKEY='migraines.reglages.v1',GKEY='migraines.garmin.v1';
+const VER='2.0.0',KEY='migraines.v1',SKEY='migraines.reglages.v1',GKEY='migraines.garmin.v1';
 const LOC=['Côté gauche','Côté droit','Les deux côtés','Front','Tempes',"Derrière l'œil",'Sommet du crâne','Nuque'];
 const TYPE=['Pulsatile','En étau','Lancinante','Sourde','Brûlure'];
 const SYM=['Nausées','Vomissements','Gêne à la lumière','Gêne au bruit','Gêne aux odeurs','Vertiges','Fatigue','Difficulté à se concentrer'];
@@ -222,16 +260,18 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fD=s=>new Date(s).toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
 const fT=s=>s?s.slice(11,16):'';
 const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`};
-const kk=i=>i==null||i===''?0:Math.round(+i*8+12);
+const PAIN=['#6f8f88','#7c9a8a','#91a57f','#aeac74','#c3a868','#d39b5b','#d98a52','#d8774c','#d0644a','#c55147','#b93d45'];
+const kk=i=>i==null||i===''?'':PAIN[Math.max(0,Math.min(10,Math.round(+i)))];
 const hot=i=>+i>=6?' hot':'';
 const end=e=>e.end?new Date(e.end):new Date();
 let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){toast("Impossible d'enregistrer sur cet appareil")}}
+let DEMO=false,REAL=null;
+function save(){if(DEMO)return;try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){toast("Impossible d'enregistrer sur cet appareil")}}
 function days(e){const o=[],a=new Date(e.start),b=end(e);if(isNaN(a))return o;a.setHours(0,0,0,0);for(let i=0;i<14&&a<=b;i++){o.push(K(a));a.setDate(a.getDate()+1)}return o}
 function mdays(e){return(e.meds||[]).filter(m=>m.name).map(m=>(m.time||e.start).slice(0,10))}
 function dmap(){const m={};for(const e of D){for(const k of days(e)){const o=m[k]||(m[k]={i:0,med:false,ids:[]});o.i=Math.max(o.i,+e.int||0);o.ids.push(e.id)}for(const k of mdays(e))(m[k]||(m[k]={i:0,med:false,ids:[]})).med=true}return m}
-function ints(v,attr){let h='';for(let i=0;i<=10;i++)h+=`<button type="button" class="iv${hot(i)}" ${attr} data-v="${i}" style="--k:${kk(i)}%" aria-pressed="${v!=null&&v!==''&&+v===i}" aria-label="Intensité ${i}">${i}</button>`;return h}
+function ints(v,attr){let h='';for(let i=0;i<=10;i++)h+=`<button type="button" class="iv${hot(i)}" ${attr} data-v="${i}" style="--c:${kk(i)}" aria-pressed="${v!=null&&v!==''&&+v===i}" aria-label="Intensité ${i}">${i}</button>`;return h}
 function ask(html,ok,noLabel){return new Promise(res=>{$('#mb').innerHTML=html;$('#mok').textContent=ok||'OK';$('#mno').hidden=noLabel===false;$('#mno').textContent=noLabel||'Annuler';$('#modal').hidden=false;const done=v=>{$('#modal').hidden=true;res(v)};$('#mok').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse-papiers')}catch(e){ask(`<h2>À copier</h2><textarea class="inp" style="min-height:220px;margin-top:12px" readonly>${esc(t)}</textarea>`,'Fermer',false);setTimeout(()=>{const ta=$('#mb textarea');ta&&ta.select()},50)}}
 function dl(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Export lancé')}catch(e){toast('Export impossible ici : utilise « Copier »')}}
@@ -297,13 +337,62 @@ function gAnalysis(E){
     const o=Object.keys(G).filter(k=>{const t=m[3]==='n'?k:nx(k);return !bad.has(t)&&!bad.has(prev(t))}).map(k=>G[k][m[0]]).filter(v=>v!=null);if(o.length<5)continue;
     const mc=mean(c),mo=mean(o),sd=Math.sqrt(mean(o.map(v=>(v-mo)**2)))||1,z=(mc-mo)/sd,mk=c.length>=3&&Math.abs(z)>=.5;maxN=Math.max(maxN,c.length);
     rows.push(`<tr${mk?' class="mk"':''}><td>${m[1]}<br><span class="mu" style="font-size:13px">${m[3]==='n'?"nuit d'avant":'veille'} · ${c.length} crise${c.length>1?'s':''}</span></td><td data-l="Avant crise">${fmtG(mc,m)}</td><td data-l="Autres jours">${fmtG(mo,m)}</td><td data-l="Écart">${(mc-mo>0?'+':'')+fmtG(mc-mo,m)}</td></tr>`);
-    if(mk)notes.push(`${m[1]} ${z>0?'plus haut':'plus bas'} que d'habitude (${(mc-mo>0?'+':'')+fmtG(mc-mo,m)})`)}
+    if(mk)notes.push([Math.abs(z),`${m[1]} ${z>0?'plus haut':'plus bas'} que d'habitude (${(mc-mo>0?'+':'')+fmtG(mc-mo,m)})`])}
   if(!rows.length)return `<div class="card"><h2>Montre Garmin</h2><p class="mu">${esc(gStatus())} Pas encore de crise qui tombe sur ces dates.</p></div>`;
   return `<div class="card"><h2>Montre Garmin</h2><p class="mu" style="margin:4px 0 10px">Valeurs avant tes crises comparées aux jours sans migraine.</p>
-  ${notes.length?`<div class="wx" style="margin-bottom:12px"><b>Avant tes crises :</b> ${esc(notes.join(' ; '))}.</div>`:''}
+  ${notes.length?`<div class="wx" style="margin-bottom:12px"><b>Avant tes crises :</b> ${esc(notes.sort((a,b)=>b[0]-a[0]).slice(0,3).map(n=>n[1]).join(' ; '))}.</div>`:''}
   <table class="gt stack"><thead><tr><th>Mesure</th><th>Avant crise</th><th>Autres jours</th><th>Écart</th></tr></thead><tbody>${rows.join('')}</tbody></table>
   <p class="mu" style="font-size:13px;margin:10px 0 0">${maxN<10?'Résultat encore fragile : il faut une dizaine de crises pour que ça devienne parlant. ':''}Un écart montre un lien, pas forcément une cause (par exemple, le stress peut monter parce que la migraine commence).</p></div>`;
 }
+
+/* Présentation et démo */
+const SL=[
+ {t:'Bienvenue dans Mes migraines',p:"Ton carnet de migraines de poche : tu notes tes crises en quelques secondes, l'app trouve ce qui les déclenche et prépare un résumé pour ton médecin.",m:()=>`<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><svg viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9644c"/><path d="M7 22h6l3-8 5 15 4-11 2 4h6" fill="none" stroke="#fff8f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b style="font-size:20px">Mes migraines</b><br><span class="mu">Simple pendant la crise, précise après</span></div></div><div class="mcal">${[0,0,3,0,0,0,0,0,7,8,0,0,0,0,0,0,0,0,5,0,0,0,0,0,9,0,0,0].map(i=>`<span${i?` style="--c:${kk(i)}"`:''}></span>`).join('')}</div>`},
+ {t:'Un seul tap quand ça commence',p:"Le gros bouton enregistre l'heure de début. L'app note aussi où tu es (GPS) et la météo, notamment la variation de pression.",m:()=>`<div class="start"><button class="hero" id="tm-go">Crise<br>en cours</button><p id="tm-go-r">Touche le disque.</p></div>`},
+ {t:'Pendant la crise, le minimum',p:"Tu indiques l'intensité de 0 à 10 et tu touches le médicament que tu prends : l'heure est notée toute seule.",n:"Essaie : choisis une intensité, puis un médicament.",m:()=>`<p class="lbl">Intensité maintenant</p><div class="ints" id="tm-i">${ints(null,'data-ti')}</div><p class="lbl">J'ai pris</p><div class="chips">${S.meds.slice(0,3).map(m=>`<button class="chip" data-tmed="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="mu" id="tm-r" style="margin:12px 0 0;font-size:15px">&nbsp;</p>`},
+ {t:'Tu complètes quand ça va mieux',p:"Où ça fait mal, type de douleur, aura, symptômes, déclencheurs possibles, effet du médicament après 2 h. Tout se fait en touchant des boutons.",m:()=>`<p class="lbl">Déclencheurs possibles</p><div class="chips">${['Manque de sommeil','Stress','Écrans','Alcool','Repas sauté'].map((x,i)=>`<button class="chip" type="button" data-g="tdem" data-v="${x}" aria-pressed="${i<2}">${x}</button>`).join('')}</div><p class="lbl">Effet du médicament à 2 h</p><div class="chips">${grp('tdem2',EFF,['Partiel'],1)}</div>`},
+ {t:'Ton mois en un coup d\'œil',p:"Le calendrier se colore selon l'intensité, avec un point les jours de médicament. L'app t'alerte si tu prends des antidouleurs trop souvent (risque de céphalée par abus de médicaments).",m:()=>`<div class="kp" style="margin:4px 0 18px"><div><b>6</b><span>jours de crise</span></div><div><b>4</b><span>jours médic.</span></div><div><b>6.3</b><span>intensité</span></div><div><b style="font-size:18px">7 h</b><span>durée</span></div></div><div class="mcal">${[0,0,0,4,0,0,0,0,0,7,7,0,0,0,0,0,0,0,0,0,5,0,0,0,0,8,9,0].map(i=>`<span${i?` style="--c:${kk(i)}"`:''}></span>`).join('')}</div>`},
+ {t:'Tes déclencheurs révélés',p:"L'onglet Analyse calcule tes jours de migraine par mois, tes déclencheurs les plus fréquents, l'efficacité de chaque médicament, les lieux et l'effet de la météo.",n:"Un bouton copie un résumé prêt à montrer au médecin.",m:()=>`<p class="lbl" style="margin-top:0">Présent lors de tes crises</p>${bars([['Manque de sommeil',9],['Stress',7],['Écrans',5],['Alcool',3]],14,'%','a')}<p class="lbl">Soulagement complet</p>${bars([['Triptan',8],['Ibuprofène',3]],10,'%')}`},
+ {t:'Ta montre Garmin en renfort',p:"Importe l'export de ta montre : l'app compare ton sommeil, ta VFC, ta Body Battery et ton stress avant les crises avec tes jours normaux.",m:()=>`<div class="wx" style="margin-bottom:10px"><b>Avant tes crises :</b> durée de sommeil plus basse (−1.2 h) ; Body Battery max plus bas (−28).</div><table class="gt"><tbody><tr><td>Sommeil</td><td>5.9 h</td><td class="mu">7.1 h</td></tr><tr><td>VFC nocturne</td><td>36 ms</td><td class="mu">47 ms</td></tr><tr><td>Body Battery max</td><td>46</td><td class="mu">74</td></tr></tbody></table>`},
+ {t:'Tes données restent chez toi',p:"Tout est enregistré sur ton téléphone, l'app marche sans connexion, et tu peux exporter en JSON ou CSV quand tu veux.",n:"Tu retrouves cette présentation dans Réglages.",last:1,m:()=>`<div style="display:grid;gap:10px">${[['Sur ton téléphone','aucun compte, aucun serveur'],['Hors connexion','installée comme une vraie app'],['Exportable','JSON, CSV, résumé médecin']].map(x=>`<div class="wx"><b>${x[0]}</b><br><span class="mu">${x[1]}</span></div>`).join('')}</div>`}
+];
+let tIdx=0;
+function openTour(){
+  $('#tr').innerHTML=SL.map((s,i)=>`<section class="ts" aria-label="${i+1} sur ${SL.length}"><div class="mock">${s.m()}</div><h2>${s.t}</h2><p>${s.p}</p>${s.n?`<p class="note">${s.n}</p>`:''}${s.last?'<button class="tdemo" id="tm-demo">Explorer avec des données d\'exemple</button>':''}</section>`).join('');
+  $('#tdots').innerHTML=SL.map(()=>'<i></i>').join('');
+  $('#tour').hidden=false;document.body.classList.add('lock');tIdx=0;$('#tr').scrollLeft=0;tUpd();
+}
+function tUpd(){$('#tdots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===tIdx));$('#tcount').textContent=`${tIdx+1} / ${SL.length}`;$('#tprev').style.visibility=tIdx?'visible':'hidden';$('#tnext').textContent=tIdx===SL.length-1?'Commencer':'Suivant';$('#tskip').style.visibility=tIdx===SL.length-1?'hidden':'visible'}
+function tGo(i){tIdx=Math.max(0,Math.min(SL.length-1,i));$('#tr').children[tIdx].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});tUpd()}
+function closeTour(){$('#tour').hidden=true;document.body.classList.remove('lock');if(!S.tourSeen){S.tourSeen=true;if(DEMO){REAL&&(REAL.seen=true)}else save()}}
+$('#tr').addEventListener('scroll',()=>{const w=$('#tr').clientWidth;if(!w)return;const i=Math.round($('#tr').scrollLeft/w);if(i!==tIdx){tIdx=i;tUpd()}},{passive:true});
+$('#tnext').onclick=()=>tIdx===SL.length-1?closeTour():tGo(tIdx+1);
+$('#tprev').onclick=()=>tGo(tIdx-1);
+$('#tskip').onclick=closeTour;
+document.addEventListener('keydown',ev=>{if($('#tour').hidden)return;if(ev.key==='ArrowRight')tGo(tIdx+1);else if(ev.key==='ArrowLeft')tGo(tIdx-1);else if(ev.key==='Escape')closeTour()});
+$('#tour').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='tm-go'){const t=new Date();$('#tm-go-r').textContent=`Début noté à ${p2(t.getHours())}:${p2(t.getMinutes())} · position et météo en cours…`;setTimeout(()=>{const r=$('#tm-go-r');if(r)r.textContent=`Début noté à ${p2(t.getHours())}:${p2(t.getMinutes())} · Neuchâtel · 1008 hPa (−4 en 24 h)`},900);return}
+  if(b.dataset.ti!=null){b.parentElement.querySelectorAll('.iv').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#tm-r').textContent=`Intensité ${b.dataset.v}/10 enregistrée`;return}
+  if(b.dataset.tmed){const t=new Date();$('#tm-r').textContent=`${b.dataset.tmed} noté à ${p2(t.getHours())}:${p2(t.getMinutes())}`;return}
+  if(b.id==='tm-demo'){closeTour();startDemo();return}
+});
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+function sample(){
+  const R=rnd(42),pick=a=>a[Math.floor(R()*a.length)],some=(a,n)=>a.filter(()=>R()<n),t=new Date(),out=[],g={};
+  const offs=[3,9,16,22,30,37,45,51,58,66,73,80,88,95,103,110];
+  for(const o of offs){const d=new Date(t);d.setDate(d.getDate()-o);d.setHours(6+Math.floor(R()*10),Math.floor(R()*4)*15,0,0);
+    const e=new Date(d);e.setHours(e.getHours()+3+Math.floor(R()*14));const tri=R()<.7?'Triptan':'Ibuprofène 400 mg',mt=new Date(d);mt.setMinutes(mt.getMinutes()+40);
+    const trig=[...new Set([...(R()<.65?['Manque de sommeil']:[]),...(R()<.5?['Stress']:[]),...some(['Écrans','Alcool','Repas sauté','Pas assez bu','Changement de météo'],.25)])];
+    out.push({id:'demo'+o,start:L(d),end:L(e),int:4+Math.floor(R()*6),loc:[pick(['Côté gauche','Côté droit','Les deux côtés']),...some(['Tempes',"Derrière l'œil",'Front'],.45)],type:[pick(['Pulsatile','En étau','Lancinante'])],aura:R()<.25,auraMin:'',sym:some(['Nausées','Gêne à la lumière','Gêne au bruit','Fatigue'],.6),imp:pick(IMP),meds:[{name:tri,dose:'',time:L(mt),eff:tri==='Triptan'?pick(['Complet','Complet','Partiel']):pick(['Partiel','Aucun effet','Partiel'])}],trig,sleep:'',notes:'',pos:{lat:46.99,lon:6.93,name:pick(['Neuchâtel','Neuchâtel','Peseux','Lausanne','Berne'])},wx:{p:1000+Math.floor(R()*20),dp:Math.round((R()<.6?-3-R()*5:R()*4-2)*10)/10,t:Math.floor(R()*18)}})}
+  const cd=new Set(out.map(e=>e.start.slice(0,10))),cv=new Set([...cd].map(prev));
+  for(let i=120;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);const k=K(d),b=cd.has(k),v=cv.has(k),r1=()=>R()-.5;
+    g[k]={sleepH:Math.round((b?5.9:7.1)+r1()*1.4,1)*1||0,deepH:Math.round(((b?.9:1.3)+r1()*.4)*10)/10,remH:Math.round(((b?1.3:1.7)+r1()*.5)*10)/10,sleepScore:Math.round((b?60:78)+r1()*16),hrv:Math.round((b?36:47)+r1()*10),rhr:Math.round((b?55:52)+r1()*4),bbHigh:Math.round((b?46:74)+r1()*18),bbCharged:Math.round((b?35:52)+r1()*16),stress:Math.round((v?42:28)+r1()*10),stressHigh:Math.round((v?70:30)+r1()*30),steps:Math.round(7500+r1()*6000),intens:Math.round(25+r1()*40)};
+    g[k].sleepH=Math.round(((b?5.9:7.1)+r1()*1.4)*10)/10}
+  return{out,g};
+}
+function startDemo(){if(DEMO)return;const s=sample();REAL={D,G,cm:new Date(cm)};D=s.out;G=s.g;DEMO=true;$('#demob').hidden=false;cm.setTime(new Date().setDate(1));cm.setHours(0,0,0,0);showTab('home');toast('Mode démo activé');}
+function stopDemo(){if(!DEMO)return;D=REAL.D;G=REAL.G;cm.setTime(REAL.cm.getTime());const seen=REAL.seen;REAL=null;DEMO=false;if(seen)save();$('#demob').hidden=true;closeForm();showTab('home');toast('Retour à tes données')}
+$('#demox').onclick=stopDemo;
 
 /* Accueil */
 const cm=new Date();cm.setDate(1);cm.setHours(0,0,0,0);
@@ -313,24 +402,24 @@ function home(){
   const n=md.size;
   $('#alert').innerHTML=n>=8?`<div class="warn${n>=10?' hi':''}"><b>${n} jours avec un antidouleur sur les 30 derniers jours.</b> À partir de 10 jours par mois (triptans) ou 15 jours (ibuprofène, paracétamol), il y a un risque de céphalée par abus de médicaments. Parles-en à ton médecin.</div>`:'';
   const act=D.find(e=>!e.end);
-  if(!act){$('#hero').innerHTML=`<button class="hero" id="go"><p style="font-size:15px;opacity:.85">Un tap enregistre l'heure de début</p><p class="big">Crise en cours</p><p>Tu complètes le reste plus tard.</p></button>`}
+  if(!act){$('#hero').innerHTML=`<div class="start"><button class="hero" id="go" aria-label="Crise en cours : enregistrer le début">Crise<br>en cours</button><p><b>Ça commence&nbsp;?</b>Un tap enregistre l'heure, le lieu et la météo. Tu complètes le reste plus tard.</p></div>`}
   else{
-    $('#hero').innerHTML=`<div class="live"><p class="mu"><span class="pulse"></span>Crise en cours depuis</p><p class="big" id="el">${dur(Date.now()-new Date(act.start))}</p><p class="mu">${fD(act.start)} à ${fT(act.start)}${act.pos&&act.pos.name?' · '+esc(act.pos.name):''}</p>
+    $('#hero').innerHTML=`<div class="live"><p class="mu" style="margin:0"><span class="pulse"></span>Crise en cours depuis</p><p class="big" id="el">${dur(Date.now()-new Date(act.start))}</p><p class="mu">${fD(act.start)} à ${fT(act.start)}${act.pos&&act.pos.name?' · '+esc(act.pos.name):''}</p>
     <p class="lbl">Intensité maintenant</p><div class="ints">${ints(act.int,'data-qi')}</div>
     <p class="lbl">J'ai pris (enregistre l'heure)</p><div class="chips">${S.meds.map(m=>`<button class="chip" data-qm="${esc(m)}">${esc(m)}</button>`).join('')}</div>
     ${(act.meds||[]).length?`<ul class="taken">${act.meds.map(m=>`<li><span>${esc(m.name)}</span><span class="mu">${fT(m.time)}</span></li>`).join('')}</ul>`:''}
-    <div class="row"><button class="btn" data-ed="${act.id}">Compléter</button><button class="btn pri" id="stop">Terminer la crise</button></div></div>`;
+    <div class="row"><button class="btn" data-ed="${act.id}">Compléter la fiche</button><button class="btn pri" id="stop">Terminer la crise</button></div></div>`;
   }
   const y=cm.getFullYear(),mo=cm.getMonth(),nd=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+6)%7,m=dmap(),today=K(t);
   $('#mt').textContent=cm.toLocaleDateString('fr-CH',{month:'long',year:'numeric'});
   let h=['L','M','M','J','V','S','D'].map(x=>`<span class="h">${x}</span>`).join('')+'<span></span>'.repeat(first),mig=0,med=0;
   for(let d=1;d<=nd;d++){const k=`${y}-${p2(mo+1)}-${p2(d)}`,o=m[k],on=o&&o.ids.length;if(on)mig++;if(o&&o.med)med++;
-    h+=`<button class="d${on?hot(o.i):''}${k===today?' td':''}" data-day="${k}" style="--k:${on?Math.max(kk(o.i),14):0}%" aria-label="${d}${on?', migraine':''}${o&&o.med?', médicament':''}">${d}${o&&o.med?'<i></i>':''}</button>`}
+    h+=`<button class="d${on?' on':''}${k===today?' td':''}" data-day="${k}"${on?` style="--c:${kk(o.i||1)}"`:''} aria-label="${d}${on?', migraine':''}${o&&o.med?', médicament':''}">${d}${o&&o.med?'<i></i>':''}</button>`}
   $('#cal').innerHTML=h;
   const ms=`${y}-${p2(mo+1)}`,E=D.filter(e=>e.start.startsWith(ms)),wi=E.filter(e=>e.int!=null&&e.int!==''),fin=E.filter(e=>e.end);
   const ai=wi.length?(wi.reduce((s,e)=>s+ +e.int,0)/wi.length).toFixed(1):'–';
   const ad=fin.length?dur(fin.reduce((s,e)=>s+(new Date(e.end)-new Date(e.start)),0)/fin.length):'–';
-  $('#kp').innerHTML=`<div><b>${mig}</b><span>jours de crise</span></div><div><b>${med}</b><span>jours avec médic.</span></div><div><b>${ai}</b><span>intensité moy.</span></div><div><b style="font-size:clamp(16px,4.5vw,22px)">${ad}</b><span>durée moy.</span></div>`;
+  $('#kp').innerHTML=`<div><b>${mig}</b><span>jours de crise</span></div><div><b>${med}</b><span>jours avec médic.</span></div><div><b>${ai}</b><span>intensité moy.</span></div><div><b style="font-size:clamp(20px,6vw,28px)">${ad}</b><span>durée moy.</span></div>`;
 }
 
 /* Journal */
@@ -341,7 +430,7 @@ function journal(){
   let last='',h='';
   for(const e of arr){const mo=new Date(e.start).toLocaleDateString('fr-CH',{month:'long',year:'numeric'});if(mo!==last){h+=`<p class="mo">${mo}</p>`;last=mo}
     const meds=(e.meds||[]).filter(m=>m.name).map(m=>m.name+(m.eff?` (${m.eff.toLowerCase()})`:'')).join(', ');
-    h+=`<button class="it" data-ed="${e.id}"><span class="badge${hot(e.int)}" style="--k:${kk(e.int)}%">${e.int??'–'}</span><span class="tx"><b>${fD(e.start)} · ${fT(e.start)}</b><span class="mu">${e.end?dur(new Date(e.end)-new Date(e.start)):'en cours'}${(e.loc||[]).length?' · '+esc(e.loc.join(', ')):''}${e.aura?' · aura':''}${e.pos&&e.pos.name?' · '+esc(e.pos.name):''}</span>${meds?`<span class="mu">${esc(meds)}</span>`:''}${(e.trig||[]).length?`<span class="tags">${e.trig.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}</span></button>`}
+    h+=`<button class="it" data-ed="${e.id}"><span class="badge${hot(e.int)}" style="--c:${kk(e.int)}">${e.int??'–'}</span><span class="tx"><b>${fD(e.start)} · ${fT(e.start)}</b><span class="mu">${e.end?dur(new Date(e.end)-new Date(e.start)):'en cours'}${(e.loc||[]).length?' · '+esc(e.loc.join(', ')):''}${e.aura?' · aura':''}${e.pos&&e.pos.name?' · '+esc(e.pos.name):''}</span>${meds?`<span class="mu">${esc(meds)}</span>`:''}${(e.trig||[]).length?`<span class="tags">${e.trig.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}</span></button>`}
   $('#list').innerHTML=h;
 }
 
@@ -382,7 +471,7 @@ function stats(){
 }
 
 /* Réglages */
-function settings(){$('#s-meds').value=S.meds.join('\n');$('#s-trig').value=S.trig.join('\n');$('#s-lat').value=S.lat;$('#g-st').textContent=gStatus();$('#s-gps').checked=S.gps!==false;$('#s-lon').value=S.lon;$('#ver').textContent=`Mes migraines · version ${VER} · ${D.length} crise${D.length>1?'s':''} enregistrée${D.length>1?'s':''}`;$('#ml').innerHTML=S.meds.map(m=>`<option value="${esc(m)}">`).join('')}
+function settings(){$('#s-meds').value=S.meds.join('\n');$('#s-trig').value=S.trig.join('\n');$('#s-lat').value=S.lat;document.querySelectorAll('[data-ui]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ui===(S.ui||'dark'))));$('#g-st').textContent=gStatus();$('#s-gps').checked=S.gps!==false;$('#s-lon').value=S.lon;$('#ver').textContent=`Mes migraines · version ${VER} · ${D.length} crise${D.length>1?'s':''} enregistrée${D.length>1?'s':''}`;$('#ml').innerHTML=S.meds.map(m=>`<option value="${esc(m)}">`).join('')}
 const lines=v=>[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];
 $('#s-save').onclick=()=>{S.meds=lines($('#s-meds').value);S.trig=lines($('#s-trig').value);save();settings();toast('Listes enregistrées')};
 $('#s-gps').onchange=ev=>{S.gps=ev.target.checked;save();if(S.gps)getPos().then(()=>toast('Localisation autorisée')).catch(()=>toast('Localisation refusée ou indisponible'))};
@@ -393,6 +482,8 @@ function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const H=['debu
 $('#x-json').onclick=()=>dl(`migraines-${K(new Date())}.json`,json(),'application/json');
 $('#x-csv').onclick=()=>dl(`migraines-${K(new Date())}.csv`,csv(),'text/csv');
 $('#g-imp').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;try{const r=await gImport(fs);$('#g-st').textContent=gStatus();toast(r.days?`Import terminé : ${r.nf} fichier${r.nf>1?'s':''} lu${r.nf>1?'s':''}`:'Aucune donnée Garmin reconnue dans ce fichier')}catch(e){$('#g-st').textContent=gStatus();toast(e.message==='lib'?'Connexion nécessaire pour lire un zip':'Import impossible')}};
+$('#s-tour').onclick=openTour;
+$('#s-demo').onclick=()=>{if(DEMO)return toast('Le mode démo est déjà actif');startDemo()};
 $('#g-del').onclick=async()=>{if(await ask('<h2>Effacer les données Garmin ?</h2><p>Tes crises sont conservées.</p>','Effacer')){G={};save();settings();toast('Données Garmin effacées')}};
 $('#c-json').onclick=()=>copy(json());
 $('#imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.crises;if(!Array.isArray(arr))throw 0;let a=0;for(const e of arr){if(!e||!e.id||!e.start)continue;const i=D.findIndex(x=>x.id===e.id);if(i<0){D.push(e);a++}else D[i]=e}if(j.garmin&&typeof j.garmin==='object')Object.assign(G,j.garmin);if(j.reglages){S.meds=j.reglages.meds||S.meds;S.trig=j.reglages.trig||S.trig}save();render();toast(`${a} crise${a>1?'s':''} ajoutée${a>1?'s':''}`)}catch(e){toast('Fichier non reconnu')}ev.target.value=''};
@@ -445,9 +536,11 @@ $('#f').addEventListener('submit',ev=>{
 /* Clics */
 const views={home,log:journal,stats,set:settings};let tab='home';
 function render(){views[tab]()}
+function showTab(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+tab);document.querySelectorAll('[data-tab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.tab===tab));document.querySelector(`[data-tab="${tab}"]`).setAttribute('aria-current','page');window.scrollTo(0,0);render()}
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
-  if(ds.tab){tab=ds.tab;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+tab);document.querySelectorAll('[data-tab]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');window.scrollTo(0,0);render();return}
+  if(ds.tab){showTab(ds.tab);return}
+  if(ds.ui){S.ui=ds.ui;applyUi();save();settings();return}
   if(ds.g){ev.preventDefault();const on=b.getAttribute('aria-pressed')==='true';if(ds.s)b.parentElement.querySelectorAll(`[data-g="${ds.g}"]`).forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(ds.s&&ds.g==='aura'?true:!on));return}
   if(b.id==='go'){const e={id:uid(),start:now(),end:'',int:null,loc:[],type:[],aura:false,auraMin:'',sym:[],imp:'',meds:[],trig:[],sleep:'',notes:'',wx:null};D.push(e);save();home();toast('Début enregistré à '+fT(e.start));enrich(e,true);return}
   const act=D.find(e=>!e.end);
@@ -468,7 +561,10 @@ document.addEventListener('click',async ev=>{
 });
 $('#q').addEventListener('input',journal);
 setInterval(()=>{const el=$('#el'),a=D.find(e=>!e.end);if(el&&a)el.textContent=dur(Date.now()-new Date(a.start))},30000);
+function applyUi(){document.documentElement.dataset.ui=S.ui==='light'?'light':'dark';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.ui==='light'?'#e9ecef':'#191c24'}
+applyUi();$('#today').textContent=new Date().toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
 settings();home();
+if(!S.tourSeen)openTour();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : ferme et rouvre l\'app')})})}).catch(()=>{})}
 }
 </script>

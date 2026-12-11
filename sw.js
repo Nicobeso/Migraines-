@@ -1,5 +1,5 @@
 // Mes migraines – service worker
-const CACHE = 'migraines-1.3.0';
+const CACHE = 'migraines-2.0.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const LIBS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
