@@ -121,6 +121,13 @@ textarea.inp{min-height:120px;resize:vertical}
 .modal>div{background:var(--s1);border-radius:22px;padding:22px;max-width:440px;width:100%}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 .toast.on{opacity:1}
+/* bandeau de mise à jour */
+.majbar{position:fixed;left:12px;right:12px;bottom:calc(66px + 14px + env(safe-area-inset-bottom));z-index:55;max-width:616px;margin:0 auto;background:var(--moon);color:var(--on);border-radius:20px;padding:16px;box-shadow:0 14px 36px rgb(0 0 0 / .4);display:none;font-size:15px;font-weight:600}
+.majbar.on{display:block}
+.majbar-btns{display:flex;gap:8px;margin-top:12px}
+.majbar button{flex:1;border:0;border-radius:14px;min-height:46px;padding:0 10px;font-weight:700;font-size:15px;background:var(--on);color:var(--moon)}
+.majbar button.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.verinfo{font-size:15px;margin:8px 0 0}.verinfo span{color:var(--mu);font-size:14px}
 /* démo et présentation */
 .demo{position:sticky;top:0;z-index:15;background:var(--ember);color:#fff8f2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px max(18px,calc((100vw - 640px)/2 + 18px));font-size:15px}
 .demo button{background:#fff8f2;color:#1b1d23;border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:600}
@@ -214,7 +221,12 @@ textarea.inp{min-height:120px;resize:vertical}
     <div class="row"><button class="btn" id="c-json">Copier JSON</button><label class="btn" style="display:grid;place-items:center;cursor:pointer">Importer JSON<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <div class="row"><button class="btn danger" id="wipe">Tout effacer</button></div>
   </div>
-  <p class="mu" style="text-align:center;font-size:14px" id="ver"></p>
+  <div class="card">
+    <h2>Version de l'application</h2>
+    <p class="verinfo" id="ver"></p>
+    <div class="row"><button class="btn" id="b-maj">Forcer la mise à jour</button></div>
+    <p class="mu" style="font-size:14px;margin:10px 0 0">Vide le cache de l'application et recharge la dernière version. Tes crises ne sont pas touchées.</p>
+  </div>
 </section>
 </main>
 
@@ -233,12 +245,13 @@ textarea.inp{min-height:120px;resize:vertical}
   <div class="dots" id="tdots"></div>
   <div class="tb"><button class="btn" id="tprev">Précédent</button><button class="btn go" id="tnext">Suivant</button></div>
 </div>
+<div class="majbar" id="majbar" role="alertdialog" aria-live="polite" aria-label="Nouvelle version">🆕 Une nouvelle version est prête. Tes données seront sauvegardées dans un fichier juste avant la mise à jour.<div class="majbar-btns"><button id="maj-go">Sauvegarder et mettre à jour</button><button class="alt" id="maj-later">Plus tard</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 <datalist id="ml"></datalist>
 
 <script>
 {
-const VER='2.0.0',KEY='migraines.v1',SKEY='migraines.reglages.v1',GKEY='migraines.garmin.v1';
+const VER='2.1.0',KEY='migraines.v1',SKEY='migraines.reglages.v1',GKEY='migraines.garmin.v1';
 const LOC=['Côté gauche','Côté droit','Les deux côtés','Front','Tempes',"Derrière l'œil",'Sommet du crâne','Nuque'];
 const TYPE=['Pulsatile','En étau','Lancinante','Sourde','Brûlure'];
 const SYM=['Nausées','Vomissements','Gêne à la lumière','Gêne au bruit','Gêne aux odeurs','Vertiges','Fatigue','Difficulté à se concentrer'];
@@ -471,12 +484,12 @@ function stats(){
 }
 
 /* Réglages */
-function settings(){$('#s-meds').value=S.meds.join('\n');$('#s-trig').value=S.trig.join('\n');$('#s-lat').value=S.lat;document.querySelectorAll('[data-ui]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ui===(S.ui||'dark'))));$('#g-st').textContent=gStatus();$('#s-gps').checked=S.gps!==false;$('#s-lon').value=S.lon;$('#ver').textContent=`Mes migraines · version ${VER} · ${D.length} crise${D.length>1?'s':''} enregistrée${D.length>1?'s':''}`;$('#ml').innerHTML=S.meds.map(m=>`<option value="${esc(m)}">`).join('')}
+function settings(){$('#s-meds').value=S.meds.join('\n');$('#s-trig').value=S.trig.join('\n');$('#s-lat').value=S.lat;document.querySelectorAll('[data-ui]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ui===(S.ui||'dark'))));$('#g-st').textContent=gStatus();$('#s-gps').checked=S.gps!==false;$('#s-lon').value=S.lon;majVersion();$('#ml').innerHTML=S.meds.map(m=>`<option value="${esc(m)}">`).join('')}
 const lines=v=>[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];
 $('#s-save').onclick=()=>{S.meds=lines($('#s-meds').value);S.trig=lines($('#s-trig').value);save();settings();toast('Listes enregistrées')};
 $('#s-gps').onchange=ev=>{S.gps=ev.target.checked;save();if(S.gps)getPos().then(()=>toast('Localisation autorisée')).catch(()=>toast('Localisation refusée ou indisponible'))};
 $('#s-wx').onclick=()=>{S.lat=$('#s-lat').value.trim().replace(',','.');S.lon=$('#s-lon').value.trim().replace(',','.');save();toast('Lieu enregistré')};
-const json=()=>JSON.stringify({app:'Mes migraines',version:VER,exporte:now(),crises:D,reglages:S,garmin:G},null,1);
+const json=()=>{const d=DEMO&&REAL?REAL.D:D,g=DEMO&&REAL?REAL.G:G;return JSON.stringify({app:'Mes migraines',version:VER,exporte:now(),crises:d,reglages:S,garmin:g},null,1)};
 function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const H=['debut','fin','duree_min','intensite','localisation','type','aura','aura_min','symptomes','impact','medicaments','declencheurs','sommeil_h','lieu','latitude','longitude','pression_hPa','variation_24h','notes'];
   return '﻿'+[H.join(';'),...[...D].sort((a,b)=>a.start.localeCompare(b.start)).map(e=>[e.start,e.end,e.end?Math.round((new Date(e.end)-new Date(e.start))/60000):'',e.int,(e.loc||[]).join(', '),(e.type||[]).join(', '),e.aura?'oui':'non',e.auraMin,(e.sym||[]).join(', '),e.imp,(e.meds||[]).map(m=>[m.name,m.dose,fT(m.time),m.eff].filter(Boolean).join(' ')).join(' | '),(e.trig||[]).join(', '),e.sleep,e.pos?.name,e.pos?.lat,e.pos?.lon,e.wx?.p,e.wx?.dp,e.notes].map(q).join(';'))].join('\r\n')}
 $('#x-json').onclick=()=>dl(`migraines-${K(new Date())}.json`,json(),'application/json');
@@ -565,7 +578,32 @@ function applyUi(){document.documentElement.dataset.ui=S.ui==='light'?'light':'d
 applyUi();$('#today').textContent=new Date().toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
 settings();home();
 if(!S.tourSeen)openTour();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : ferme et rouvre l\'app')})})}).catch(()=>{})}
+/* Version et mises à jour */
+function majVersion(){
+  const inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone,n=(DEMO&&REAL?REAL.D:D).length;
+  $('#ver').innerHTML=`Version ${VER}<br><span>Mode : ${inst?'application installée':'navigateur'} · <span id="ver-cache">cache : …</span> · ${n} crise${n>1?'s':''} enregistrée${n>1?'s':''}</span>`;
+  if(window.caches&&caches.keys)caches.keys().then(k=>{const el=$('#ver-cache');if(el)el.textContent='cache : '+(k.length?k.join(', '):'aucun')}).catch(()=>{const el=$('#ver-cache');if(el)el.textContent='cache : indisponible'});
+  else $('#ver-cache').textContent='cache : indisponible';
+}
+$('#b-maj').onclick=async()=>{toast('Mise à jour…');try{if(navigator.serviceWorker){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()};
+let waitingSW=null,reloading=false;
+function showMaj(w){waitingSW=w;$('#majbar').classList.add('on')}
+$('#maj-later').onclick=()=>$('#majbar').classList.remove('on');
+$('#maj-go').onclick=()=>{
+  if(!waitingSW){location.reload();return}
+  const has=(DEMO&&REAL?REAL.D:D).length||Object.keys(DEMO&&REAL?REAL.G:G).length;
+  if(has)dl(`migraines-sauvegarde-${K(new Date())}.json`,json(),'application/json');
+  $('#maj-go').disabled=true;$('#maj-go').textContent=has?'Sauvegarde…':'Mise à jour…';
+  setTimeout(()=>waitingSW.postMessage({type:'SKIP_WAITING'}),has?1500:100);
+};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)showMaj(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showMaj(w)})});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
 }
 </script>
 </body>
